@@ -16,7 +16,7 @@ navbar:
         href: articles/accessing-and-versioning.html
       - text: Spatial workflows
         href: articles/spatial-workflows.html
-      - text: Uncertainty and revisions
+      - text: Precision and revisions
         href: articles/uncertainty-and-revisions.html
       - text: Uncertainty workflows
         href: articles/uncertainty-workflows.html

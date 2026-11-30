@@ -1,8 +1,8 @@
 ---
-title: "Uncertainty, precision, and retrospective revisions"
+title: "Precision and retrospective revisions"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Uncertainty, precision, and retrospective revisions}
+  %\VignetteIndexEntry{Precision and retrospective revisions}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -15,6 +15,10 @@ UCDP data expose more than one form of uncertainty. Event records include
 spatial and temporal precision codes, while successive releases may revise
 previously published observations. `ucdpR` makes both dimensions inspectable
 without converting them into a single substantive uncertainty measure.
+
+This vignette focuses on precision codes and revisions between releases. For
+fatality bounds, assumption-based sampling, and systematic sensitivity grids,
+see `vignette("uncertainty-workflows", package = "ucdpR")`.
 
 ```{r}
 library(ucdpR)

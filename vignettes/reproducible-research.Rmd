@@ -20,14 +20,15 @@ visible.
 library(ucdpR)
 
 conflicts <- data.frame(
-  conflict_id = c(1, 2, 3),
-  year = c(2020, 2021, 2021),
-  location = c("A", "B", "C"),
-  low = c(0, 2, 1),
-  best = c(1, 3, 2),
-  high = c(2, 4, 3),
-  latitude = c(10, 20, 30),
-  longitude = c(40, 50, 60)
+  event_id = 1:5,
+  conflict_id = c(1, 1, 1, 2, 2),
+  year = c(2020, 2020, 2021, 2021, 2021),
+  location = c("A", "A", "A", "B", "B"),
+  low = c(0, 1, 2, 1, 2),
+  best = c(1, 2, 3, 2, 3),
+  high = c(2, 3, 4, 3, 5),
+  latitude = c(10, 11, 12, 20, 21),
+  longitude = c(40, 41, 42, 50, 51)
 )
 ```
 
@@ -55,7 +56,7 @@ Validation checks are applied only when their required variables are present.
 The result separates a compact summary from record-level issues.
 
 ```{r}
-validation <- ucdp_validate(conflicts, key = "conflict_id")
+validation <- ucdp_validate(conflicts, key = "event_id")
 validation$valid
 validation$summary
 validation$issues
@@ -80,9 +81,13 @@ ucdp_fatalities(
 conflict_year <- ucdp_aggregate(
   conflicts,
   unit = "conflict-year",
+  id = "conflict_id",
+  event_id = "event_id",
   fatality_missing = "propagate"
 )
 conflict_year
+
+ucdp_validate(conflict_year, key = c("conflict_id", "year"))
 ```
 
 `ucdp_aggregate()` also supports country, PRIO-GRID, and dyad units with yearly
@@ -139,6 +144,10 @@ ucdp_schema(prio)
 ucdp_validate(prio)
 ```
 
+The pinned version is an illustrative frozen release. A new project should
+select and record the exact release required by its research design rather
+than treating an example version as the current default.
+
 If the original source file should remain alongside the analysis, use
 `ucdp_download()` and store it in a project directory rather than relying on a
 temporary import.
@@ -190,8 +199,9 @@ For each empirical analysis, retain at least:
 2. the original file or its source URL and checksum;
 3. the retrieval date and `ucdpR` version;
 4. the matching codebook and version history;
-5. validation output and explicit filtering decisions; and
-6. UCDP's requested citation.
+5. validation output and explicit filtering decisions;
+6. the R and package versions used, for example from `sessionInfo()`; and
+7. UCDP's requested citation.
 
 These records do not eliminate all sources of uncertainty, but they make the
 analytical input reconstructable and revisions auditable.

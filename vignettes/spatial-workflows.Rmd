@@ -25,7 +25,10 @@ events <- data.frame(
   longitude = c(10.0, 10.4, 11.0, 20.0, 20.5, NA),
   latitude = c(50.0, 50.2, 51.0, 40.0, 40.4, NA),
   where_prec = c(1, 2, 4, 1, 3, 6),
-  date_prec = c(1, 3, 4, 2, 5, 1)
+  date_prec = c(1, 3, 4, 2, 5, 1),
+  low = c(1, 2, 1, 3, 2, 1),
+  best = c(2, 3, 2, 4, 3, 2),
+  high = c(3, 5, 4, 6, 5, 3)
 )
 ```
 
@@ -59,7 +62,24 @@ precise_events
 There is no universally correct cutoff. The defensible choice depends on the
 spatial resolution, research design, and consequences of assigning an
 imprecise event to one spatial unit. Sensitivity analyses can repeat the same
-workflow under alternative thresholds.
+workflow under alternative thresholds. `ucdp_sensitivity()` makes those
+alternatives explicit:
+
+```{r}
+precision_sensitivity <- ucdp_sensitivity(
+  events,
+  scenarios = "best",
+  where_prec = list(strict = 1, broader = 1:3),
+  date_prec = list(strict = 1:2, broader = 1:4),
+  analysis = function(x) {
+    c(n_events = nrow(x), fatalities = sum(x$.ucdp_fatalities))
+  }
+)
+precision_sensitivity$results
+```
+
+See `vignette("uncertainty-workflows", package = "ucdpR")` for interpretation
+and comparisons across fatality scenarios.
 
 ## Convert coordinates to `sf`
 

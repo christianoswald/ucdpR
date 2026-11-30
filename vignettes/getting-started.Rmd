@@ -14,7 +14,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 `ucdpR` supports reproducible research with data from the Uppsala Conflict
 Data Program. It discovers current and historical releases, imports data,
 retains provenance, retrieves supporting documentation, and provides tools for
-validation, spatial preparation, precision assessment, and release comparison.
+validation, aggregation, panel construction, spatial preparation, uncertainty
+and sensitivity analysis, interoperability, and release comparison.
 
 The usual live-data workflow is deliberately short:
 
@@ -30,6 +31,8 @@ ucdp_validate(ged)
 Specifying a version makes the analytical input explicit. Objects returned by
 `ucdp_get()` retain the selected catalog record, source URL, checksum,
 retrieval time, and package version in their `ucdp_source` attribute.
+Version `25.1` is used here as an illustrative frozen release, not as an
+assumption about which release is currently newest.
 
 Most analytical helpers also work with ordinary data frames. This makes it
 possible to inspect a prepared subset without another download:
@@ -38,22 +41,28 @@ possible to inspect a prepared subset without another download:
 library(ucdpR)
 
 events <- data.frame(
-  id = 1:3,
-  year = c(2020, 2021, 2021),
-  where_prec = c(1, 2, 6),
-  date_prec = c(1, 3, 5),
-  latitude = c(50, 51, 52),
-  longitude = c(10, 11, 12)
+  event_id = 1:4,
+  conflict_id = c(10, 10, 20, 20),
+  year = c(2020, 2020, 2021, 2021),
+  where_prec = c(1, 2, 2, 6),
+  date_prec = c(1, 3, 2, 5),
+  latitude = c(50, 51, 52, 53),
+  longitude = c(10, 11, 12, 13)
 )
 
 ucdp_schema(events)
 ucdp_precision(events)
 ucdp_filter_precision(events, where_prec = 1:2, date_prec = 1:3)
-ucdp_aggregate(events, unit = "conflict-year", id = "id",
-               include_fatalities = FALSE)
+ucdp_aggregate(
+  events,
+  unit = "conflict-year",
+  id = "conflict_id",
+  event_id = "event_id",
+  include_fatalities = FALSE
+)
 ```
 
-Four focused vignettes provide the detailed workflows:
+Six focused vignettes provide the detailed workflows:
 
 * `vignette("accessing-and-versioning", package = "ucdpR")` explains catalog
   discovery, exact releases, downloads, imports, and update checks.
@@ -61,8 +70,13 @@ Four focused vignettes provide the detailed workflows:
   conversion to `sf` and preparation for downstream spatial joins.
 * `vignette("uncertainty-and-revisions", package = "ucdpR")` treats precision
   and retrospective revisions as observable dimensions of uncertainty.
+* `vignette("uncertainty-workflows", package = "ucdpR")` covers fatality
+  scenarios, assumption-based sampling, sensitivity analysis, and
+  `uncertainUCDP` interoperability.
 * `vignette("reproducible-research", package = "ucdpR")` combines metadata,
   schemas, validation, codebooks, version histories, and replication files.
+* `vignette("interoperability", package = "ucdpR")` documents bridges to
+  `priogrid` and `peacesciencer`.
 
 `ucdpR` is an independent community client and does not redistribute UCDP
 data. Consult UCDP's documentation and citation guidance for every dataset and
