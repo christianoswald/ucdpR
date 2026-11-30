@@ -1,8 +1,10 @@
-# Sample assumption-based fatality realizations within UCDP bounds
+# Sample assumption-based fatality realizations across UCDP estimates
 
-`ucdp_sample_fatalities()` is experimental. UCDP low and high estimates
-do not define a probability distribution; every draw produced here
-reflects the analyst-selected uniform or triangular assumption.
+`ucdp_sample_fatalities()` is experimental. UCDP fatality estimates do
+not define a probability distribution; every draw produced here reflects
+the analyst-selected uniform or triangular assumption. For non-monotonic
+triplets, sampling uses the minimum and maximum of all three estimates
+as endpoints and retains `best` as the triangular mode.
 
 ## Usage
 
@@ -38,7 +40,7 @@ ucdp_sample_fatalities(
 
 - low, best, high:
 
-  Optional fatality-bound columns.
+  Optional fatality-estimate columns.
 
 - seed:
 

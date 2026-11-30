@@ -53,7 +53,7 @@
 - [`ucdp_scenarios()`](https://christianoswald.github.io/ucdpR/reference/ucdp_scenarios.md)
   : Construct low, best, and high fatality scenarios
 - [`ucdp_sample_fatalities()`](https://christianoswald.github.io/ucdpR/reference/ucdp_sample_fatalities.md)
-  : Sample assumption-based fatality realizations within UCDP bounds
+  : Sample assumption-based fatality realizations across UCDP estimates
 - [`ucdp_sensitivity()`](https://christianoswald.github.io/ucdpR/reference/ucdp_sensitivity.md)
   : Evaluate UCDP results across explicit analytical assumptions
 - [`ucdp_compare_scenarios()`](https://christianoswald.github.io/ucdpR/reference/ucdp_compare_scenarios.md)

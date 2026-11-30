@@ -1,5 +1,26 @@
 # Changelog
 
+## ucdpR 0.8.2
+
+- Restored
+  [`ucdp_cite()`](https://christianoswald.github.io/ucdpR/reference/ucdp_cite.md)
+  compatibility with the current nested UCDP download page and added
+  optional version annotation to citation guidance.
+- Corrected the treatment of UCDP GED fatality estimates: legitimate
+  non-monotonic low, best, and high values are now preserved instead of
+  being rejected as invalid bounds.
+- Added non-monotonic estimate diagnostics to
+  [`ucdp_uncertainty()`](https://christianoswald.github.io/ucdpR/reference/ucdp_uncertainty.md)
+  and changed
+  [`ucdp_validate()`](https://christianoswald.github.io/ucdpR/reference/ucdp_validate.md)
+  to report these observations as warnings rather than data errors.
+  Existing width metrics are retained for compatibility, alongside
+  clearer range-across-estimates metrics.
+- Updated assumption-based sampling to use the full reported estimate
+  envelope while retaining the best estimate as the triangular mode.
+- Expanded regression tests and uncertainty documentation for UCDP
+  summary events and upstream page-structure changes.
+
 ## ucdpR 0.8.1
 
 - Audited all package vignettes for executable and substantive

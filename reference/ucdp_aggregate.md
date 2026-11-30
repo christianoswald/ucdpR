@@ -1,9 +1,9 @@
 # Aggregate UCDP event data to common analytical units
 
 `ucdp_aggregate()` constructs event counts and, when available,
-aggregated fatality bounds for country, PRIO-GRID, conflict, or dyad
-panels. Entity and time columns are detected from common UCDP names or
-can be supplied explicitly.
+aggregated reported fatality estimates for country, PRIO-GRID, conflict,
+or dyad panels. Entity and time columns are detected from common UCDP
+names or can be supplied explicitly.
 
 ## Usage
 

@@ -24,7 +24,7 @@ ucdp_sensitivity(
 
 - data:
 
-  A data frame containing fatality bounds.
+  A data frame containing fatality estimates.
 
 - scenarios:
 
@@ -37,9 +37,9 @@ ucdp_sensitivity(
 
 - fatality_missing:
 
-  Missing-value policy applied to fatality bounds. `"remove"` excludes
-  observations with incomplete triplets before the sensitivity grid is
-  evaluated.
+  Missing-value policy applied to fatality estimates. `"remove"`
+  excludes observations with incomplete triplets before the sensitivity
+  grid is evaluated.
 
 - analysis:
 

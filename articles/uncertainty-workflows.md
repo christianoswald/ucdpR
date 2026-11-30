@@ -1,6 +1,6 @@
 # Uncertainty workflows
 
-Uncertainty in UCDP data is multidimensional. Fatality bounds describe
+Uncertainty in UCDP data is multidimensional. Fatality fields describe
 the reported low, best, and high estimates. Spatial and temporal
 precision codes describe how precisely an event is located in place and
 time. Retrospective revisions describe changes between releases. These
@@ -18,7 +18,7 @@ events <- data.frame(
   year = c(2020, 2020, 2020, 2021, 2021, 2021),
   low = c(1, 2, 0, 4, 1, NA),
   best = c(2, 3, 1, 5, 2, NA),
-  high = c(4, 5, 2, 8, 4, NA),
+  high = c(4, 5, 2, 3, 4, NA),
   where_prec = c(1, 2, 3, 1, 6, 2),
   date_prec = c(1, 2, 4, 1, 5, 2),
   type_of_violence = c(1, 1, 2, 3, 1, 2)
@@ -28,57 +28,61 @@ events <- data.frame(
 ## Inventory reported uncertainty
 
 Begin with a descriptive inventory. This reveals incomplete fatality
-triplets, the width of complete fatality bounds, and the distribution of
-precision codes.
+triplets, the range across complete estimates, non-monotonic triplets,
+and the distribution of precision codes.
 
 ``` r
 
 ucdp_uncertainty(events)
-#> # A tibble: 16 × 4
+#> # A tibble: 22 × 4
 #>    dimension metric             value n_observations
 #>    <chr>     <chr>              <dbl>          <int>
 #>  1 fatality  n_complete         5                  6
 #>  2 fatality  n_partial          0                  6
 #>  3 fatality  n_all_missing      1                  6
 #>  4 fatality  share_complete     0.833              6
-#>  5 fatality  mean_bound_width   3                  6
-#>  6 fatality  median_bound_width 3                  6
-#>  7 spatial   n_missing          0                  6
-#>  8 spatial   n_exact            2                  6
-#>  9 spatial   share_exact        0.333              6
-#> 10 spatial   mean_code          2.5                6
-#> 11 spatial   maximum_code       6                  6
-#> 12 temporal  n_missing          0                  6
-#> 13 temporal  n_exact            2                  6
-#> 14 temporal  share_exact        0.333              6
-#> 15 temporal  mean_code          2.5                6
-#> 16 temporal  maximum_code       5                  6
+#>  5 fatality  n_nonmonotonic     1                  6
+#>  6 fatality  share_nonmonotonic 0.167              6
+#>  7 fatality  n_low_above_best   0                  6
+#>  8 fatality  n_best_above_high  1                  6
+#>  9 fatality  mean_bound_width   2                  6
+#> 10 fatality  median_bound_width 3                  6
+#> # ℹ 12 more rows
 ucdp_uncertainty(events, by = "year")
-#> # A tibble: 32 × 5
+#> # A tibble: 44 × 5
 #>     year dimension metric             value n_observations
 #>    <dbl> <chr>     <chr>              <dbl>          <int>
-#>  1  2020 fatality  n_complete         3                  3
-#>  2  2020 fatality  n_partial          0                  3
-#>  3  2020 fatality  n_all_missing      0                  3
-#>  4  2020 fatality  share_complete     1                  3
-#>  5  2020 fatality  mean_bound_width   2.67               3
-#>  6  2020 fatality  median_bound_width 3                  3
-#>  7  2020 spatial   n_missing          0                  3
-#>  8  2020 spatial   n_exact            1                  3
-#>  9  2020 spatial   share_exact        0.333              3
-#> 10  2020 spatial   mean_code          2                  3
-#> # ℹ 22 more rows
+#>  1  2020 fatality  n_complete          3                 3
+#>  2  2020 fatality  n_partial           0                 3
+#>  3  2020 fatality  n_all_missing       0                 3
+#>  4  2020 fatality  share_complete      1                 3
+#>  5  2020 fatality  n_nonmonotonic      0                 3
+#>  6  2020 fatality  share_nonmonotonic  0                 3
+#>  7  2020 fatality  n_low_above_best    0                 3
+#>  8  2020 fatality  n_best_above_high   0                 3
+#>  9  2020 fatality  mean_bound_width    2.67              3
+#> 10  2020 fatality  median_bound_width  3                 3
+#> # ℹ 34 more rows
 ```
 
 The output keeps fatality, spatial, and temporal dimensions separate. A
 wider fatality range is not interchangeable with a less precise
 location.
 
-## Treat reported bounds as scenarios
+UCDP’s `low`, `best`, and `high` labels do not always form an ordered
+interval. In particular, deductions used to avoid double counting in
+summary events can produce a `high` value below `best` or `low`. `ucdpR`
+preserves those published values and reports `n_nonmonotonic`,
+`share_nonmonotonic`, `n_low_above_best`, and `n_best_above_high` as
+diagnostics. Do not sort or replace these estimates merely to impose
+`low <= best <= high`.
+
+## Treat reported estimates as scenarios
 
 [`ucdp_scenarios()`](https://christianoswald.github.io/ucdpR/reference/ucdp_scenarios.md)
-creates explicit low, best, and high analytical scenarios. The bounds
-are not treated as confidence or credible intervals.
+creates explicit low, best, and high analytical scenarios. The estimates
+are not treated as confidence or credible intervals and are not assumed
+to be monotonic.
 
 ``` r
 
@@ -132,7 +136,7 @@ ucdp_compare_scenarios(scenario_rows, by = "id")
 #> 13     1 high                       4 best                             2
 #> 14     2 high                       5 best                             3
 #> 15     3 high                       2 best                             1
-#> 16     4 high                       8 best                             5
+#> 16     4 high                       3 best                             5
 #> 17     5 high                       4 best                             2
 #> 18     6 high                      NA best                            NA
 #> # ℹ 2 more variables: difference <dbl>, relative_difference <dbl>
@@ -141,10 +145,12 @@ ucdp_compare_scenarios(scenario_rows, by = "id")
 ## Sample only under a stated assumption
 
 [`ucdp_sample_fatalities()`](https://christianoswald.github.io/ucdpR/reference/ucdp_sample_fatalities.md)
-is experimental. It samples integer fatalities between the reported
-bounds under a user-selected uniform or triangular distribution. UCDP
-does not imply either distribution: it is an analytical assumption that
-must be reported and defended.
+is experimental. It samples integer fatalities across the envelope from
+the minimum to the maximum of the three reported estimates under a
+user-selected uniform or triangular distribution. For the triangular
+distribution, `best` is the mode. UCDP does not imply either
+distribution: it is an analytical assumption that must be reported and
+defended.
 
 ``` r
 
@@ -190,7 +196,7 @@ attr(draws, "ucdp_sampling_spec")
 #> [1] "error"
 #> 
 #> $interpretation
-#> [1] "Analyst-assumed distribution within UCDP bounds"
+#> [1] "Analyst-assumed distribution across the envelope of reported UCDP estimates; best is the triangular mode"
 ```
 
 Supplying a seed makes the result reproducible without replacing the
@@ -244,10 +250,10 @@ sensitivity$results
 #>  6              6 best      all              precise              3         10
 #>  7              7 best      precise          all                  3         10
 #>  8              8 best      precise          precise              3         10
-#>  9              9 high      all              all                  5         23
-#> 10             10 high      all              precise              3         17
-#> 11             11 high      precise          all                  3         17
-#> 12             12 high      precise          precise              3         17
+#>  9              9 high      all              all                  5         18
+#> 10             10 high      all              precise              3         12
+#> 11             11 high      precise          all                  3         12
+#> 12             12 high      precise          precise              3         12
 ```
 
 Compare the fatality result with the best estimate within each precision
@@ -271,10 +277,10 @@ ucdp_compare_scenarios(
 #>  6 all              precise         best              10 best              
 #>  7 precise          all             best              10 best              
 #>  8 precise          precise         best              10 best              
-#>  9 all              all             high              23 best              
-#> 10 all              precise         high              17 best              
-#> 11 precise          all             high              17 best              
-#> 12 precise          precise         high              17 best              
+#>  9 all              all             high              18 best              
+#> 10 all              precise         high              12 best              
+#> 11 precise          all             high              12 best              
+#> 12 precise          precise         high              12 best              
 #> # ℹ 3 more variables: reference_value <dbl>, difference <dbl>,
 #> #   relative_difference <dbl>
 ```

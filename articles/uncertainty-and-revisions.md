@@ -7,7 +7,7 @@ dimensions inspectable without converting them into a single substantive
 uncertainty measure.
 
 This vignette focuses on precision codes and revisions between releases.
-For fatality bounds, assumption-based sampling, and systematic
+For fatality estimates, assumption-based sampling, and systematic
 sensitivity grids, see
 [`vignette("uncertainty-workflows", package = "ucdpR")`](https://christianoswald.github.io/ucdpR/articles/uncertainty-workflows.md).
 
@@ -175,7 +175,7 @@ expanded coverage. The comparison identifies what changed; substantive
 interpretation still requires the relevant codebooks and version
 histories.
 
-For systematic analyses of fatality bounds and precision assumptions,
+For systematic analyses of fatality estimates and precision assumptions,
 see
 [`vignette("uncertainty-workflows", package = "ucdpR")`](https://christianoswald.github.io/ucdpR/articles/uncertainty-workflows.md).
 It documents explicit low, best, and high scenarios, assumption-based

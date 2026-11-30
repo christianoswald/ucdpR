@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Precision and retrospective revisions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.1/vignettes/uncertainty-and-revisions.Rmd" class="external-link"><code>vignettes/uncertainty-and-revisions.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/uncertainty-and-revisions.Rmd" class="external-link"><code>vignettes/uncertainty-and-revisions.Rmd</code></a></small>
       <div class="d-none name"><code>uncertainty-and-revisions.Rmd</code></div>
     </div>
 
@@ -81,8 +81,8 @@ may revise previously published observations. <code>ucdpR</code> makes
 both dimensions inspectable without converting them into a single
 substantive uncertainty measure.</p>
 <p>This vignette focuses on precision codes and revisions between
-releases. For fatality bounds, assumption-based sampling, and systematic
-sensitivity grids, see
+releases. For fatality estimates, assumption-based sampling, and
+systematic sensitivity grids, see
 <code><a href="../articles/uncertainty-workflows.html">vignette("uncertainty-workflows", package = "ucdpR")</a></code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/christianoswald/ucdpR" class="external-link">ucdpR</a></span><span class="op">)</span></span>
@@ -227,9 +227,10 @@ may reflect new information, corrected coding, altered definitions, or
 expanded coverage. The comparison identifies what changed; substantive
 interpretation still requires the relevant codebooks and version
 histories.</p>
-<p>For systematic analyses of fatality bounds and precision assumptions,
-see <code><a href="../articles/uncertainty-workflows.html">vignette("uncertainty-workflows", package = "ucdpR")</a></code>.
-It documents explicit low, best, and high scenarios, assumption-based
+<p>For systematic analyses of fatality estimates and precision
+assumptions, see
+<code><a href="../articles/uncertainty-workflows.html">vignette("uncertainty-workflows", package = "ucdpR")</a></code>. It
+documents explicit low, best, and high scenarios, assumption-based
 sampling, sensitivity grids, and the validated
 <code><a href="../reference/ucdp_to_uncertainUCDP.html">ucdp_to_uncertainUCDP()</a></code> adapter. The adapter prepares input
 for the external model; it does not reproduce or alter that package’s

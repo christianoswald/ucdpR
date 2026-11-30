@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,9 +82,9 @@
 <li>discover official version histories and publication replication materials;</li>
 <li>validate common identifiers, dates, fatality estimates, coordinates, and codes;</li>
 <li>inspect schemas and summarize or filter event precision;</li>
-<li>inventory fatality-bound and precision uncertainty without conflating them;</li>
+<li>inventory fatality-estimate and precision uncertainty without conflating them;</li>
 <li>run explicit fatality scenarios, assumption-based sampling, and sensitivity analyses;</li>
-<li>aggregate events and fatality bounds to common analytical units;</li>
+<li>aggregate events and reported fatality estimates to common analytical units;</li>
 <li>construct complete, explicitly labelled yearly and monthly panels;</li>
 <li>create provenance-preserving <code>sf</code> point data;</li>
 <li>assign georeferenced events to cells from the released <code>priogrid</code> package;</li>
@@ -293,7 +293,7 @@
 <div class="section level2">
 <h2 id="evaluate-uncertainty-assumptions">Evaluate uncertainty assumptions<a class="anchor" aria-label="anchor" href="#evaluate-uncertainty-assumptions"></a>
 </h2>
-<p>Inventory fatality-bound completeness and spatial and temporal precision without collapsing them into a single score:</p>
+<p>Inventory fatality-estimate completeness and spatial and temporal precision without collapsing them into a single score:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/ucdp_uncertainty.html">ucdp_uncertainty</a></span><span class="op">(</span><span class="va">ged</span>, by <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span></span></code></pre></div>
 <p>Construct low, best, and high fatality scenarios, or run a systematic sensitivity grid across scenarios and precision rules:</p>
@@ -305,7 +305,7 @@
 <span>  where_prec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>all <span class="op">=</span> <span class="cn">NULL</span>, precise <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>  analysis <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">.ucdp_fatalities</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="reference/ucdp_sample_fatalities.html">ucdp_sample_fatalities()</a></code> can generate reproducible integer draws under an explicit uniform or triangular distribution. This function is experimental: UCDP’s reported bounds do not define a probability distribution, so the chosen distribution is an analyst-imposed assumption. <code><a href="reference/ucdp_to_uncertainUCDP.html">ucdp_to_uncertainUCDP()</a></code> prepares validated input for the external <code>uncertainUCDP</code> model without reimplementing it. See <code><a href="articles/uncertainty-workflows.html">vignette("uncertainty-workflows", package = "ucdpR")</a></code> for a complete offline workflow and interpretation guidance.</p>
+<p><code><a href="reference/ucdp_sample_fatalities.html">ucdp_sample_fatalities()</a></code> can generate reproducible integer draws under an explicit uniform or triangular distribution. This function is experimental: UCDP’s reported estimates do not define a probability distribution, so the chosen distribution is an analyst-imposed assumption. <code><a href="reference/ucdp_to_uncertainUCDP.html">ucdp_to_uncertainUCDP()</a></code> prepares validated input for the external <code>uncertainUCDP</code> model without reimplementing it. See <code><a href="articles/uncertainty-workflows.html">vignette("uncertainty-workflows", package = "ucdpR")</a></code> for a complete offline workflow and interpretation guidance.</p>
 </div>
 <div class="section level2">
 <h2 id="package-direction">Package direction<a class="anchor" aria-label="anchor" href="#package-direction"></a>

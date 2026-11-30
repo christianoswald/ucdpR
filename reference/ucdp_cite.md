@@ -8,7 +8,7 @@ guidance.
 ## Usage
 
 ``` r
-ucdp_cite(dataset, quiet = FALSE)
+ucdp_cite(dataset, quiet = FALSE, version = NULL)
 ```
 
 ## Arguments
@@ -20,6 +20,12 @@ ucdp_cite(dataset, quiet = FALSE)
 - quiet:
 
   Suppress status messages?
+
+- version:
+
+  Optional dataset version used in the caller's analysis. This annotates
+  the returned guidance; the guidance itself is read from the current
+  UCDP download page and may not be release-specific.
 
 ## Value
 

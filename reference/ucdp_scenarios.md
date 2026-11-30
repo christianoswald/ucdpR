@@ -31,7 +31,7 @@ ucdp_scenarios(
 
 - low, best, high:
 
-  Optional fatality-bound columns.
+  Optional fatality-estimate columns.
 
 - format:
 
