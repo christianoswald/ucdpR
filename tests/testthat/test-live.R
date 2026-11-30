@@ -52,3 +52,12 @@ test_that("live version histories remain discoverable", {
   expect_true(all(x$file_type == "version_history"))
 })
 
+test_that("live citation guidance remains extractable", {
+  skip_on_cran()
+  skip_if_offline(host = "ucdp.uu.se")
+  citation <- ucdp_cite("ged", version = "26.1", quiet = TRUE)
+  expect_gt(length(citation), 1L)
+  expect_equal(citation[[1L]], "Dataset version used: 26.1")
+  expect_true(any(grepl("Please cite", citation, ignore.case = TRUE)))
+})
+

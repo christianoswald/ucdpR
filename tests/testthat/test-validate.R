@@ -35,7 +35,16 @@ test_that("validation reports keys, dates, fatalities, coordinates, and codes", 
   expect_true(any(out$issues$severity == "error"))
   expect_true(any(out$issues$severity == "warning"))
   expect_true(any(grepl("duplicated", out$issues$message)))
-  expect_true(any(grepl("low <= best <= high", out$issues$message, fixed = TRUE)))
+  expect_true(any(grepl("non-monotonic", out$issues$message, fixed = TRUE)))
+})
+
+test_that("non-monotonic GED estimates are warnings, not data errors", {
+  x <- data.frame(id = 1:2, low = c(5, 1), best = c(5, 2), high = c(3, 4))
+  out <- ucdp_validate(x, checks = "fatalities")
+  expect_true(out$valid)
+  expect_equal(out$summary$status, "warning")
+  expect_true(all(out$issues$severity == "warning"))
+  expect_false(ucdp_validate(x, checks = "fatalities", strict = TRUE)$valid)
 })
 
 test_that("strict validation treats warnings as invalid", {

@@ -66,7 +66,7 @@ ucdp_fatalities <- function(data, by = NULL, low = NULL, best = NULL,
 #' Aggregate UCDP event data to common analytical units
 #'
 #' `ucdp_aggregate()` constructs event counts and, when available, aggregated
-#' fatality bounds for country, PRIO-GRID, conflict, or dyad panels. Entity and
+#' reported fatality estimates for country, PRIO-GRID, conflict, or dyad panels. Entity and
 #' time columns are detected from common UCDP names or can be supplied
 #' explicitly.
 #'
@@ -397,16 +397,20 @@ fatality_values <- function(data, columns) {
     value
   })
   names(values) <- names(columns)
-  complete <- stats::complete.cases(as.data.frame(values, optional = TRUE))
-  invalid_bounds <- complete &
-    (values$low > values$best | values$best > values$high)
-  if (any(invalid_bounds)) {
-    cli::cli_abort(c(
-      "Fatality bounds are inconsistent in row(s): {which(invalid_bounds)}.",
-      "i" = "Expected low <= best <= high."
-    ))
-  }
   values
+}
+
+fatality_order_diagnostics <- function(values) {
+  complete <- stats::complete.cases(as.data.frame(values, optional = TRUE))
+  low_above_best <- complete & values$low > values$best
+  best_above_high <- complete & values$best > values$high
+  nonmonotonic <- low_above_best | best_above_high
+  list(
+    complete = complete,
+    low_above_best = low_above_best,
+    best_above_high = best_above_high,
+    nonmonotonic = nonmonotonic
+  )
 }
 
 resolve_fatality_missing <- function(na_rm, fatality_missing) {
@@ -434,19 +438,8 @@ sum_fatality <- function(x, policy) {
 }
 
 check_aggregated_fatality_bounds <- function(data) {
-  columns <- c("fatalities_low", "fatalities_best", "fatalities_high")
-  if (!all(columns %in% names(data))) return(invisible(data))
-  complete <- stats::complete.cases(data[columns])
-  inconsistent <- complete & (
-    data$fatalities_low > data$fatalities_best |
-      data$fatalities_best > data$fatalities_high
-  )
-  if (any(inconsistent)) {
-    cli::cli_warn(c(
-      "Aggregated fatality bounds are inconsistent in {sum(inconsistent)} group(s).",
-      "i" = "This can occur when partial totals are based on different missing observations; inspect completeness counts or use {.code fatality_missing = 'propagate'}."
-    ))
-  }
+  # The published UCDP estimates are not guaranteed to be monotonic. Preserve
+  # their aggregated values without treating their ordering as invalid.
   invisible(data)
 }
 

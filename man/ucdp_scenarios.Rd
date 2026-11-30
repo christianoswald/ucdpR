@@ -20,7 +20,7 @@ ucdp_scenarios(
 \item{by}{Optional grouping columns. When supplied, fatalities are summed
 within groups before scenarios are constructed.}
 
-\item{low, best, high}{Optional fatality-bound columns.}
+\item{low, best, high}{Optional fatality-estimate columns.}
 
 \item{format}{Return scenarios in long or wide form.}
 

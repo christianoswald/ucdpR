@@ -220,9 +220,12 @@ validate_fatalities <- function(data) {
     rows <- which(!is.na(low) & !is.na(best) & !is.na(high) &
                     (low > best | best > high))
     issues[[length(issues) + 1L]] <- validation_issue(
-      "fatalities", "error", rows, triple,
+      "fatalities", "warning", rows, triple,
       paste(low[rows], best[rows], high[rows], sep = " / "),
-      "Fatality bounds do not satisfy low <= best <= high."
+      paste(
+        "Fatality estimates are non-monotonic. This can be legitimate in",
+        "UCDP GED summary events; inspect rather than reordering the values."
+      )
     )
   }
   validation_result(do.call(bind_validation_issues, issues))

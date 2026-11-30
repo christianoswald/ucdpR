@@ -14,6 +14,27 @@ test_that("citation guidance is extracted from the dataset section", {
   )
 })
 
+test_that("citation guidance is extracted across nested containers", {
+  page <- xml2::read_html(paste0(
+    "<main><section><h3>UCDP Georeferenced Event Dataset (GED)</h3>",
+    "<div><p>Available as CSV</p><div><p>Please cite</p>",
+    "<ul><li>GED citation one.</li><li>GED citation two.</li></ul></div></div>",
+    "</section><section><h3>Another dataset</h3>",
+    "<p>Please cite</p><p>Other citation.</p></section></main>"
+  ))
+
+  expect_equal(
+    ucdpR:::extract_ucdp_citation(page, "ged"),
+    c("Please cite", "GED citation one.", "GED citation two.")
+  )
+})
+
+test_that("ucdp_cite validates a requested version before retrieval", {
+  expect_identical(names(formals(ucdp_cite)), c("dataset", "quiet", "version"))
+  expect_error(ucdp_cite("ged", version = ""), "non-empty")
+  expect_error(ucdp_cite("ged", version = c("25.1", "26.1")), "non-empty")
+})
+
 test_that("missing citation guidance fails informatively", {
   page <- xml2::read_html(paste0(
     "<h2>UCDP Georeferenced Event Dataset (GED)</h2>",

@@ -28,6 +28,23 @@ test_that("uncertainty inventory supports groups and explicit omissions", {
   expect_equal(unique(out$n_observations[out$group == "A"]), 2)
 })
 
+test_that("uncertainty inventory reports non-monotonic estimates", {
+  x <- data.frame(
+    group = c("A", "A", "B"),
+    low = c(5, 4, 1), best = c(5, 3, 2), high = c(3, 6, 4),
+    where_prec = c(2, 1, 1)
+  )
+  out <- ucdp_uncertainty(x, by = "group", date_prec = NA_character_)
+  metric <- function(group, name) {
+    out$value[out$group == group & out$dimension == "fatality" & out$metric == name]
+  }
+  expect_equal(metric("A", "n_nonmonotonic"), 2)
+  expect_equal(metric("A", "n_low_above_best"), 1)
+  expect_equal(metric("A", "n_best_above_high"), 1)
+  expect_equal(metric("A", "mean_estimate_range"), 2.5)
+  expect_equal(metric("B", "n_nonmonotonic"), 0)
+})
+
 test_that("uncertainty inventory validates supported information", {
   expect_error(ucdp_uncertainty(data.frame(x = 1)), "No supported")
   expect_error(
@@ -120,6 +137,19 @@ test_that("fatality sampling handles degenerate and triangular bounds", {
   expect_true(all(out$fatalities[out$id == 1] == 2))
   expect_true(all(out$fatalities[out$id == 2] >= 1))
   expect_true(all(out$fatalities[out$id == 2] <= 8))
+})
+
+test_that("fatality sampling uses the reported estimate envelope", {
+  x <- data.frame(id = 1, low = 5, best = 5, high = 3)
+  uniform <- ucdp_sample_fatalities(
+    x, n = 100, distribution = "uniform", seed = 4, id = "id"
+  )
+  triangular <- ucdp_sample_fatalities(
+    x, n = 100, distribution = "triangular", seed = 4, id = "id"
+  )
+  expect_true(all(uniform$fatalities %in% 3:5))
+  expect_true(all(triangular$fatalities %in% 3:5))
+  expect_equal(x[c("low", "best", "high")], data.frame(low = 5, best = 5, high = 3))
 })
 
 test_that("fatality sampling supports list output and missing policies", {

@@ -19,7 +19,7 @@ ucdp_uncertainty(
 
 \item{by}{Optional grouping columns.}
 
-\item{low, best, high}{Optional fatality-bound columns. Supply all three or
+\item{low, best, high}{Optional fatality-estimate columns. Supply all three or
 none.}
 
 \item{where_prec, date_prec}{Optional spatial and temporal precision columns.
@@ -32,7 +32,7 @@ value, and group size. Source metadata and detected column mappings are
 attached as attributes.
 }
 \description{
-\code{ucdp_uncertainty()} summarizes fatality bounds, missing fatality estimates,
+\code{ucdp_uncertainty()} summarizes reported fatality estimates, missing values,
 and spatial and temporal precision codes. These dimensions remain separate:
 the function does not combine them into an undocumented uncertainty score.
 }

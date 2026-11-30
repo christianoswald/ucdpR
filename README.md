@@ -32,11 +32,12 @@ The package currently helps researchers:
 - validate common identifiers, dates, fatality estimates, coordinates,
   and codes;
 - inspect schemas and summarize or filter event precision;
-- inventory fatality-bound and precision uncertainty without conflating
-  them;
+- inventory fatality-estimate and precision uncertainty without
+  conflating them;
 - run explicit fatality scenarios, assumption-based sampling, and
   sensitivity analyses;
-- aggregate events and fatality bounds to common analytical units;
+- aggregate events and reported fatality estimates to common analytical
+  units;
 - construct complete, explicitly labelled yearly and monthly panels;
 - create provenance-preserving `sf` point data;
 - assign georeferenced events to cells from the released `priogrid`
@@ -344,8 +345,8 @@ limit memory use.
 
 ## Evaluate uncertainty assumptions
 
-Inventory fatality-bound completeness and spatial and temporal precision
-without collapsing them into a single score:
+Inventory fatality-estimate completeness and spatial and temporal
+precision without collapsing them into a single score:
 
 ``` r
 ucdp_uncertainty(ged, by = "year")
@@ -366,7 +367,7 @@ sensitivity <- ucdp_sensitivity(
 
 `ucdp_sample_fatalities()` can generate reproducible integer draws under
 an explicit uniform or triangular distribution. This function is
-experimental: UCDP’s reported bounds do not define a probability
+experimental: UCDP’s reported estimates do not define a probability
 distribution, so the chosen distribution is an analyst-imposed
 assumption. `ucdp_to_uncertainUCDP()` prepares validated input for the
 external `uncertainUCDP` model without reimplementing it. See

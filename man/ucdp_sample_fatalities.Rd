@@ -2,7 +2,7 @@
 % Please edit documentation in R/uncertainty.R
 \name{ucdp_sample_fatalities}
 \alias{ucdp_sample_fatalities}
-\title{Sample assumption-based fatality realizations within UCDP bounds}
+\title{Sample assumption-based fatality realizations across UCDP estimates}
 \usage{
 ucdp_sample_fatalities(
   data,
@@ -25,7 +25,7 @@ ucdp_sample_fatalities(
 \item{distribution}{Sampling assumption. The triangular distribution uses
 the best estimate as its mode.}
 
-\item{low, best, high}{Optional fatality-bound columns.}
+\item{low, best, high}{Optional fatality-estimate columns.}
 
 \item{seed}{Optional non-negative integer seed. When supplied, the caller's
 existing random-number state is restored after sampling.}
@@ -42,9 +42,11 @@ realization.}
 A tibble or list with sampled fatalities and recorded assumptions.
 }
 \description{
-\code{ucdp_sample_fatalities()} is experimental. UCDP low and high estimates do
+\code{ucdp_sample_fatalities()} is experimental. UCDP fatality estimates do
 not define a probability distribution; every draw produced here reflects
-the analyst-selected uniform or triangular assumption.
+the analyst-selected uniform or triangular assumption. For non-monotonic
+triplets, sampling uses the minimum and maximum of all three estimates as
+endpoints and retains \code{best} as the triangular mode.
 }
 \examples{
 events <- data.frame(

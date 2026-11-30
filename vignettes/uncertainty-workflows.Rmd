@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-Uncertainty in UCDP data is multidimensional. Fatality bounds describe the
+Uncertainty in UCDP data is multidimensional. Fatality fields describe the
 reported low, best, and high estimates. Spatial and temporal precision codes
 describe how precisely an event is located in place and time. Retrospective
 revisions describe changes between releases. These quantities answer different
@@ -27,7 +27,7 @@ events <- data.frame(
   year = c(2020, 2020, 2020, 2021, 2021, 2021),
   low = c(1, 2, 0, 4, 1, NA),
   best = c(2, 3, 1, 5, 2, NA),
-  high = c(4, 5, 2, 8, 4, NA),
+  high = c(4, 5, 2, 3, 4, NA),
   where_prec = c(1, 2, 3, 1, 6, 2),
   date_prec = c(1, 2, 4, 1, 5, 2),
   type_of_violence = c(1, 1, 2, 3, 1, 2)
@@ -37,7 +37,8 @@ events <- data.frame(
 ## Inventory reported uncertainty
 
 Begin with a descriptive inventory. This reveals incomplete fatality triplets,
-the width of complete fatality bounds, and the distribution of precision codes.
+the range across complete estimates, non-monotonic triplets, and the
+distribution of precision codes.
 
 ```{r}
 ucdp_uncertainty(events)
@@ -47,10 +48,18 @@ ucdp_uncertainty(events, by = "year")
 The output keeps fatality, spatial, and temporal dimensions separate. A wider
 fatality range is not interchangeable with a less precise location.
 
-## Treat reported bounds as scenarios
+UCDP's `low`, `best`, and `high` labels do not always form an ordered interval.
+In particular, deductions used to avoid double counting in summary events can
+produce a `high` value below `best` or `low`. `ucdpR` preserves those published
+values and reports `n_nonmonotonic`, `share_nonmonotonic`,
+`n_low_above_best`, and `n_best_above_high` as diagnostics. Do not sort or
+replace these estimates merely to impose `low <= best <= high`.
+
+## Treat reported estimates as scenarios
 
 `ucdp_scenarios()` creates explicit low, best, and high analytical scenarios.
-The bounds are not treated as confidence or credible intervals.
+The estimates are not treated as confidence or credible intervals and are not
+assumed to be monotonic.
 
 ```{r}
 scenario_rows <- ucdp_scenarios(events)
@@ -74,9 +83,11 @@ ucdp_compare_scenarios(scenario_rows, by = "id")
 ## Sample only under a stated assumption
 
 `ucdp_sample_fatalities()` is experimental. It samples integer fatalities
-between the reported bounds under a user-selected uniform or triangular
-distribution. UCDP does not imply either distribution: it is an analytical
-assumption that must be reported and defended.
+across the envelope from the minimum to the maximum of the three reported
+estimates under a user-selected uniform or triangular distribution. For the
+triangular distribution, `best` is the mode. UCDP does not imply either
+distribution: it is an analytical assumption that must be reported and
+defended.
 
 ```{r}
 complete_events <- events[stats::complete.cases(

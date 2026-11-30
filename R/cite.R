@@ -5,6 +5,9 @@
 #' work and consult the downloaded codebook for dataset-specific guidance.
 #'
 #' @param dataset Dataset name or alias.
+#' @param version Optional dataset version used in the caller's analysis. This
+#'   annotates the returned guidance; the guidance itself is read from the
+#'   current UCDP download page and may not be release-specific.
 #' @param quiet Suppress status messages?
 #' @return A character vector containing the citation guidance.
 #' @export
@@ -13,7 +16,11 @@
 #' # Citation guidance is read from the live UCDP download page.
 #' ucdp_cite("ged")
 #' }
-ucdp_cite <- function(dataset, quiet = FALSE) {
+ucdp_cite <- function(dataset, quiet = FALSE, version = NULL) {
+  if (!is.null(version) && (length(version) != 1L || is.na(version) ||
+                            !nzchar(as.character(version)))) {
+    cli::cli_abort("{.arg version} must be one non-empty version identifier or NULL.")
+  }
   if (!quiet) cli::cli_inform("Reading citation guidance from UCDP...")
   response <- tryCatch(
     ucdp_request(.ucdp_base) |> httr2::req_perform(),
@@ -26,7 +33,11 @@ ucdp_cite <- function(dataset, quiet = FALSE) {
     )
   )
   page <- httr2::resp_body_html(response)
-  extract_ucdp_citation(page, dataset)
+  citation <- extract_ucdp_citation(page, dataset)
+  if (!is.null(version)) {
+    citation <- c(paste0("Dataset version used: ", as.character(version)), citation)
+  }
+  citation
 }
 
 extract_ucdp_citation <- function(page, dataset) {
@@ -36,9 +47,19 @@ extract_ucdp_citation <- function(page, dataset) {
   hit <- headings[grepl(query, heading_text, ignore.case = TRUE)]
   if (!length(hit)) cli::cli_abort("No dataset matching {.val {dataset}} was found.")
   if (length(hit) > 1L) cli::cli_abort("More than one dataset matches {.val {dataset}}; use a more specific name.")
-  nodes <- rvest::html_elements(hit, xpath = "following-sibling::*")
-  next_heading <- which(xml2::xml_name(nodes) %in% c("h2", "h3"))[1L]
-  if (!is.na(next_heading)) nodes <- nodes[seq_len(next_heading - 1L)]
+  # Work in document order rather than assuming that a dataset heading and its
+  # content are direct siblings. The UCDP page may wrap entries in containers.
+  nodes <- rvest::html_elements(page, "h2, h3, p, li")
+  paths <- vapply(nodes, xml2::xml_path, character(1))
+  hit_index <- match(xml2::xml_path(hit[[1L]]), paths)
+  after <- if (hit_index < length(nodes)) {
+    seq.int(hit_index + 1L, length(nodes))
+  } else {
+    integer()
+  }
+  next_heading <- after[xml2::xml_name(nodes[after]) %in% c("h2", "h3")][1L]
+  end <- if (is.na(next_heading)) length(nodes) else next_heading - 1L
+  nodes <- if (hit_index < end) nodes[seq.int(hit_index + 1L, end)] else nodes[0]
   txt <- vapply(nodes, node_text, character(1))
   start <- which(grepl("Please cite", txt, ignore.case = TRUE))[1L]
   if (is.na(start)) {

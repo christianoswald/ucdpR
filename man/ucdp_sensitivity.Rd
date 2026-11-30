@@ -17,14 +17,14 @@ ucdp_sensitivity(
 )
 }
 \arguments{
-\item{data}{A data frame containing fatality bounds.}
+\item{data}{A data frame containing fatality estimates.}
 
 \item{scenarios}{Any of \code{"low"}, \code{"best"}, and \code{"high"}.}
 
 \item{where_prec, date_prec}{Precision specifications. Supply \code{NULL}, one
 vector of accepted codes, or a named list of alternative code vectors.}
 
-\item{fatality_missing}{Missing-value policy applied to fatality bounds.
+\item{fatality_missing}{Missing-value policy applied to fatality estimates.
 \code{"remove"} excludes observations with incomplete triplets before the
 sensitivity grid is evaluated.}
 

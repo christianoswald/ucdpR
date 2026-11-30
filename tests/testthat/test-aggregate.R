@@ -61,29 +61,25 @@ test_that("all-missing fatality groups remain unknown", {
   expect_equal(out$n_missing, 2)
 })
 
-test_that("partial totals report inconsistent aggregated bounds", {
+test_that("partial totals preserve non-monotonic aggregated estimates", {
   x <- data.frame(
     low = c(4, 4), best = c(5, NA), high = c(6, 6)
   )
-  expect_warning(
-    out <- ucdp_fatalities(x, fatality_missing = "remove"),
-    "Aggregated fatality bounds are inconsistent"
-  )
+  expect_no_warning(out <- ucdp_fatalities(x, fatality_missing = "remove"))
   expect_equal(out$fatalities_low, 8)
   expect_equal(out$fatalities_best, 5)
   expect_equal(out$n_missing, 1)
 })
 
-test_that("fatality summaries validate columns and intervals", {
+test_that("fatality summaries validate columns and preserve estimate ordering", {
   expect_error(ucdp_fatalities(data.frame(x = 1)), "Could not identify")
   expect_error(
     ucdp_fatalities(data.frame(low = 1, best = 2, high = 3), low = "low"),
     "Supply all"
   )
-  expect_error(
-    ucdp_fatalities(data.frame(low = 3, best = 2, high = 4)),
-    "inconsistent"
-  )
+  nonmonotonic <- ucdp_fatalities(data.frame(low = 3, best = 2, high = 4))
+  expect_equal(nonmonotonic$fatalities_low, 3)
+  expect_equal(nonmonotonic$fatalities_best, 2)
   expect_error(
     ucdp_fatalities(data.frame(low = -1, best = 2, high = 3)),
     "negative"

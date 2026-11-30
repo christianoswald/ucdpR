@@ -1,12 +1,12 @@
 #' Inventory uncertainty-related information in UCDP data
 #'
-#' `ucdp_uncertainty()` summarizes fatality bounds, missing fatality estimates,
+#' `ucdp_uncertainty()` summarizes reported fatality estimates, missing values,
 #' and spatial and temporal precision codes. These dimensions remain separate:
 #' the function does not combine them into an undocumented uncertainty score.
 #'
 #' @param data A data frame containing UCDP observations.
 #' @param by Optional grouping columns.
-#' @param low,best,high Optional fatality-bound columns. Supply all three or
+#' @param low,best,high Optional fatality-estimate columns. Supply all three or
 #'   none.
 #' @param where_prec,date_prec Optional spatial and temporal precision columns.
 #'   Set either argument to `NA_character_` to omit that dimension. Common UCDP
@@ -56,15 +56,26 @@ ucdp_uncertainty <- function(data, by = NULL, low = NULL, best = NULL,
       values <- fatality_values(data[rows, , drop = FALSE], fatality_columns)
       complete <- stats::complete.cases(as.data.frame(values, optional = TRUE))
       observed <- Reduce(`+`, lapply(values, function(x) !is.na(x)))
-      width <- values$high - values$low
+      ordering <- fatality_order_diagnostics(values)
+      signed_width <- values$high - values$low
+      estimate_range <- rep(NA_real_, length(values$low))
+      estimate_range[complete] <-
+        pmax(values$low[complete], values$best[complete], values$high[complete]) -
+        pmin(values$low[complete], values$best[complete], values$high[complete])
       metrics[[length(metrics) + 1L]] <- uncertainty_metric_rows(
         "fatality", c(
           n_complete = sum(complete),
           n_partial = sum(observed > 0L & observed < 3L),
           n_all_missing = sum(observed == 0L),
           share_complete = mean(complete),
-          mean_bound_width = uncertainty_stat(width, mean),
-          median_bound_width = uncertainty_stat(width, stats::median)
+          n_nonmonotonic = sum(ordering$nonmonotonic),
+          share_nonmonotonic = mean(ordering$nonmonotonic),
+          n_low_above_best = sum(ordering$low_above_best),
+          n_best_above_high = sum(ordering$best_above_high),
+          mean_bound_width = uncertainty_stat(signed_width, mean),
+          median_bound_width = uncertainty_stat(signed_width, stats::median),
+          mean_estimate_range = uncertainty_stat(estimate_range, mean),
+          median_estimate_range = uncertainty_stat(estimate_range, stats::median)
         ), length(rows)
       )
     }
@@ -111,7 +122,7 @@ ucdp_uncertainty <- function(data, by = NULL, low = NULL, best = NULL,
 #' @param data A data frame containing fatality estimates.
 #' @param by Optional grouping columns. When supplied, fatalities are summed
 #'   within groups before scenarios are constructed.
-#' @param low,best,high Optional fatality-bound columns.
+#' @param low,best,high Optional fatality-estimate columns.
 #' @param format Return scenarios in long or wide form.
 #' @param fatality_missing Missing-value policy used for grouped sums. See
 #'   [ucdp_fatalities()]. For ungrouped data, `"error"` rejects missing bounds;
@@ -178,22 +189,27 @@ ucdp_scenarios <- function(data, by = NULL, low = NULL, best = NULL,
   attr(out, "ucdp_scenario_spec") <- list(
     format = format, by = by, fatality_columns = columns,
     fatality_missing = fatality_missing,
-    interpretation = "UCDP bounds treated as analytical scenarios, not probability intervals"
+    interpretation = paste(
+      "UCDP low, best, and high estimates treated as analytical scenarios,",
+      "not probability intervals or necessarily ordered bounds"
+    )
   )
   out
 }
 
-#' Sample assumption-based fatality realizations within UCDP bounds
+#' Sample assumption-based fatality realizations across UCDP estimates
 #'
-#' `ucdp_sample_fatalities()` is experimental. UCDP low and high estimates do
+#' `ucdp_sample_fatalities()` is experimental. UCDP fatality estimates do
 #' not define a probability distribution; every draw produced here reflects
-#' the analyst-selected uniform or triangular assumption.
+#' the analyst-selected uniform or triangular assumption. For non-monotonic
+#' triplets, sampling uses the minimum and maximum of all three estimates as
+#' endpoints and retains `best` as the triangular mode.
 #'
 #' @param data A data frame containing low, best, and high fatalities.
 #' @param n Number of realizations per observation.
 #' @param distribution Sampling assumption. The triangular distribution uses
 #'   the best estimate as its mode.
-#' @param low,best,high Optional fatality-bound columns.
+#' @param low,best,high Optional fatality-estimate columns.
 #' @param seed Optional non-negative integer seed. When supplied, the caller's
 #'   existing random-number state is restored after sampling.
 #' @param id Optional observation-identifier columns. A stable row number is
@@ -226,14 +242,14 @@ ucdp_sample_fatalities <- function(
   values <- fatality_values(original, columns)
   incomplete <- !stats::complete.cases(as.data.frame(values, optional = TRUE))
   if (missing == "error" && any(incomplete)) {
-    cli::cli_abort("Incomplete fatality bounds occur in rows: {which(incomplete)}.")
+    cli::cli_abort("Incomplete fatality estimate triplets occur in rows: {which(incomplete)}.")
   }
   keep <- if (missing == "drop") !incomplete else rep(TRUE, nrow(original))
   original <- original[keep, , drop = FALSE]
   values <- lapply(values, `[`, keep)
   if (!nrow(original)) {
     cli::cli_abort(
-      "No observations remain after dropping incomplete fatality bounds."
+      "No observations remain after dropping incomplete fatality estimates."
     )
   }
   uncertainty_integer_triplet(values)
@@ -272,7 +288,10 @@ ucdp_sample_fatalities <- function(
   attr(out, "ucdp_sampling_spec") <- list(
     n = n, distribution = distribution, seed = seed, id = id,
     fatality_columns = columns, missing = missing,
-    interpretation = "Analyst-assumed distribution within UCDP bounds"
+    interpretation = paste(
+      "Analyst-assumed distribution across the envelope of reported UCDP",
+      "estimates; best is the triangular mode"
+    )
   )
   out
 }
@@ -283,11 +302,11 @@ ucdp_sample_fatalities <- function(
 #' filters to a common data set. It can return each transformed data set or
 #' apply a user-supplied analysis function to every specification.
 #'
-#' @param data A data frame containing fatality bounds.
+#' @param data A data frame containing fatality estimates.
 #' @param scenarios Any of `"low"`, `"best"`, and `"high"`.
 #' @param where_prec,date_prec Precision specifications. Supply `NULL`, one
 #'   vector of accepted codes, or a named list of alternative code vectors.
-#' @param fatality_missing Missing-value policy applied to fatality bounds.
+#' @param fatality_missing Missing-value policy applied to fatality estimates.
 #'   `"remove"` excludes observations with incomplete triplets before the
 #'   sensitivity grid is evaluated.
 #' @param analysis Optional function whose first argument receives a transformed
@@ -335,7 +354,7 @@ ucdp_sensitivity <- function(
     data <- data[complete, , drop = FALSE]
     if (!nrow(data)) {
       cli::cli_abort(
-        "No observations remain after removing incomplete fatality bounds."
+        "No observations remain after removing incomplete fatality estimates."
       )
     }
   }
@@ -642,7 +661,7 @@ uncertainty_integer_triplet <- function(values) {
         values[[name]] > .Machine$integer.max
     )
     if (any(invalid)) {
-      cli::cli_abort("Fatality bound {.field {name}} must contain whole numbers.")
+      cli::cli_abort("Fatality estimate {.field {name}} must contain whole numbers.")
     }
   }
   invisible(values)
@@ -667,18 +686,20 @@ sample_fatality_row <- function(n, low, best, high, distribution) {
   low <- as.integer(low)
   best <- as.integer(best)
   high <- as.integer(high)
-  if (low == high) return(rep(low, n))
+  minimum <- min(low, best, high)
+  maximum <- max(low, best, high)
+  if (minimum == maximum) return(rep(minimum, n))
   if (distribution == "uniform") {
-    return(sample.int(high - low + 1L, n, replace = TRUE) + low - 1L)
+    return(sample.int(maximum - minimum + 1L, n, replace = TRUE) + minimum - 1L)
   }
   probability <- stats::runif(n)
-  split <- (best - low) / (high - low)
+  split <- (best - minimum) / (maximum - minimum)
   value <- ifelse(
     probability < split,
-    low + sqrt(probability * (high - low) * (best - low)),
-    high - sqrt((1 - probability) * (high - low) * (high - best))
+    minimum + sqrt(probability * (maximum - minimum) * (best - minimum)),
+    maximum - sqrt((1 - probability) * (maximum - minimum) * (maximum - best))
   )
-  as.integer(pmin(high, pmax(low, floor(value + 0.5))))
+  as.integer(pmin(maximum, pmax(minimum, floor(value + 0.5))))
 }
 
 uncertainty_scenarios <- function(scenarios) {

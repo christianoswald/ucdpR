@@ -4,12 +4,16 @@
 \alias{ucdp_cite}
 \title{Retrieve citation guidance for a UCDP dataset}
 \usage{
-ucdp_cite(dataset, quiet = FALSE)
+ucdp_cite(dataset, quiet = FALSE, version = NULL)
 }
 \arguments{
 \item{dataset}{Dataset name or alias.}
 
 \item{quiet}{Suppress status messages?}
+
+\item{version}{Optional dataset version used in the caller's analysis. This
+annotates the returned guidance; the guidance itself is read from the
+current UCDP download page and may not be release-specific.}
 }
 \value{
 A character vector containing the citation guidance.
