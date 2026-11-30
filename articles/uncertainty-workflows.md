@@ -309,16 +309,29 @@ prepared[c(".ucdp_fatalities", ".ucdp_tov")]
 #> 5                2 sb
 ```
 
-After installing `uncertainUCDP`, the prepared columns can be passed
-explicitly to its simulation function:
+After installing `uncertainUCDP`, generate draws within a single
+violence type or one event at a time. The package’s `tov` argument
+selects one model per call, so a mixed vector of violence types should
+not be passed directly. The following produces one draw for each event
+while retaining its own violence type:
 
 ``` r
 
-simulated <- uncertainUCDP::runcertainUCDP(
-  n = nrow(prepared),
-  fatalities = prepared$.ucdp_fatalities,
-  tov = prepared$.ucdp_tov
+set.seed(2026)
+
+simulated <- vapply(
+  seq_len(nrow(prepared)),
+  function(i) {
+    uncertainUCDP::runcertainUCDP(
+      n = 1,
+      fatalities = prepared$.ucdp_fatalities[[i]],
+      tov = prepared$.ucdp_tov[[i]]
+    )
+  },
+  numeric(1)
 )
+
+prepared$.ucdp_uncertain_draw <- simulated
 ```
 
 Consult the `uncertainUCDP` documentation and cite that package when

@@ -16,7 +16,10 @@ events <- data.frame(
   longitude = c(10.0, 10.4, 11.0, 20.0, 20.5, NA),
   latitude = c(50.0, 50.2, 51.0, 40.0, 40.4, NA),
   where_prec = c(1, 2, 4, 1, 3, 6),
-  date_prec = c(1, 3, 4, 2, 5, 1)
+  date_prec = c(1, 3, 4, 2, 5, 1),
+  low = c(1, 2, 1, 3, 2, 1),
+  best = c(2, 3, 2, 4, 3, 2),
+  high = c(3, 5, 4, 6, 5, 3)
 )
 ```
 
@@ -90,16 +93,43 @@ precise_events <- ucdp_filter_precision(
   missing = "drop"
 )
 precise_events
-#>   id country year longitude latitude where_prec date_prec
-#> 1  1       A 2020      10.0     50.0          1         1
-#> 2  2       A 2020      10.4     50.2          2         3
-#> 4  4       B 2020      20.0     40.0          1         2
+#>   id country year longitude latitude where_prec date_prec low best high
+#> 1  1       A 2020      10.0     50.0          1         1   1    2    3
+#> 2  2       A 2020      10.4     50.2          2         3   2    3    5
+#> 4  4       B 2020      20.0     40.0          1         2   3    4    6
 ```
 
 There is no universally correct cutoff. The defensible choice depends on
 the spatial resolution, research design, and consequences of assigning
 an imprecise event to one spatial unit. Sensitivity analyses can repeat
 the same workflow under alternative thresholds.
+[`ucdp_sensitivity()`](https://christianoswald.github.io/ucdpR/reference/ucdp_sensitivity.md)
+makes those alternatives explicit:
+
+``` r
+
+precision_sensitivity <- ucdp_sensitivity(
+  events,
+  scenarios = "best",
+  where_prec = list(strict = 1, broader = 1:3),
+  date_prec = list(strict = 1:2, broader = 1:4),
+  analysis = function(x) {
+    c(n_events = nrow(x), fatalities = sum(x$.ucdp_fatalities))
+  }
+)
+precision_sensitivity$results
+#> # A tibble: 4 × 6
+#>   .specification .scenario .where_precision .date_precision n_events fatalities
+#>            <int> <chr>     <chr>            <chr>              <dbl>      <dbl>
+#> 1              1 best      strict           strict                 2          6
+#> 2              2 best      strict           broader                2          6
+#> 3              3 best      broader          strict                 2          6
+#> 4              4 best      broader          broader                3          9
+```
+
+See
+[`vignette("uncertainty-workflows", package = "ucdpR")`](https://christianoswald.github.io/ucdpR/articles/uncertainty-workflows.md)
+for interpretation and comparisons across fatality scenarios.
 
 ## Convert coordinates to `sf`
 
@@ -113,15 +143,19 @@ installed.
 
 events_sf <- ucdp_as_sf(precise_events)
 events_sf
-#> Simple feature collection with 3 features and 7 fields
+#> Simple feature collection with 3 features and 10 fields
 #> Geometry type: POINT
 #> Dimension:     XY
 #> Bounding box:  xmin: 10 ymin: 40 xmax: 20 ymax: 50.2
 #> Geodetic CRS:  WGS 84
-#>   id country year longitude latitude where_prec date_prec          geometry
-#> 1  1       A 2020      10.0     50.0          1         1     POINT (10 50)
-#> 2  2       A 2020      10.4     50.2          2         3 POINT (10.4 50.2)
-#> 4  4       B 2020      20.0     40.0          1         2     POINT (20 40)
+#>   id country year longitude latitude where_prec date_prec low best high
+#> 1  1       A 2020      10.0     50.0          1         1   1    2    3
+#> 2  2       A 2020      10.4     50.2          2         3   2    3    5
+#> 4  4       B 2020      20.0     40.0          1         2   3    4    6
+#>            geometry
+#> 1     POINT (10 50)
+#> 2 POINT (10.4 50.2)
+#> 4     POINT (20 40)
 sf::st_crs(events_sf)
 #> Coordinate Reference System:
 #>   User input: EPSG:4326 
@@ -166,30 +200,43 @@ treated as an error:
 ``` r
 
 ucdp_as_sf(events, missing = "keep")
-#> Simple feature collection with 6 features and 7 fields
+#> Simple feature collection with 6 features and 10 fields
 #> Geometry type: POINT
 #> Dimension:     XY
 #> Bounding box:  xmin: 10 ymin: 40 xmax: 20.5 ymax: 51
 #> Geodetic CRS:  WGS 84
-#>   id country year longitude latitude where_prec date_prec          geometry
-#> 1  1       A 2020      10.0     50.0          1         1     POINT (10 50)
-#> 2  2       A 2020      10.4     50.2          2         3 POINT (10.4 50.2)
-#> 3  3       A 2021      11.0     51.0          4         4     POINT (11 51)
-#> 4  4       B 2020      20.0     40.0          1         2     POINT (20 40)
-#> 5  5       B 2021      20.5     40.4          3         5 POINT (20.5 40.4)
-#> 6  6       B 2021        NA       NA          6         1       POINT EMPTY
+#>   id country year longitude latitude where_prec date_prec low best high
+#> 1  1       A 2020      10.0     50.0          1         1   1    2    3
+#> 2  2       A 2020      10.4     50.2          2         3   2    3    5
+#> 3  3       A 2021      11.0     51.0          4         4   1    2    4
+#> 4  4       B 2020      20.0     40.0          1         2   3    4    6
+#> 5  5       B 2021      20.5     40.4          3         5   2    3    5
+#> 6  6       B 2021        NA       NA          6         1   1    2    3
+#>            geometry
+#> 1     POINT (10 50)
+#> 2 POINT (10.4 50.2)
+#> 3     POINT (11 51)
+#> 4     POINT (20 40)
+#> 5 POINT (20.5 40.4)
+#> 6       POINT EMPTY
 ucdp_as_sf(events, missing = "drop")
-#> Simple feature collection with 5 features and 7 fields
+#> Simple feature collection with 5 features and 10 fields
 #> Geometry type: POINT
 #> Dimension:     XY
 #> Bounding box:  xmin: 10 ymin: 40 xmax: 20.5 ymax: 51
 #> Geodetic CRS:  WGS 84
-#>   id country year longitude latitude where_prec date_prec          geometry
-#> 1  1       A 2020      10.0     50.0          1         1     POINT (10 50)
-#> 2  2       A 2020      10.4     50.2          2         3 POINT (10.4 50.2)
-#> 3  3       A 2021      11.0     51.0          4         4     POINT (11 51)
-#> 4  4       B 2020      20.0     40.0          1         2     POINT (20 40)
-#> 5  5       B 2021      20.5     40.4          3         5 POINT (20.5 40.4)
+#>   id country year longitude latitude where_prec date_prec low best high
+#> 1  1       A 2020      10.0     50.0          1         1   1    2    3
+#> 2  2       A 2020      10.4     50.2          2         3   2    3    5
+#> 3  3       A 2021      11.0     51.0          4         4   1    2    4
+#> 4  4       B 2020      20.0     40.0          1         2   3    4    6
+#> 5  5       B 2021      20.5     40.4          3         5   2    3    5
+#>            geometry
+#> 1     POINT (10 50)
+#> 2 POINT (10.4 50.2)
+#> 3     POINT (11 51)
+#> 4     POINT (20 40)
+#> 5 POINT (20.5 40.4)
 ```
 
 ## Assign events to PRIO-GRID cells

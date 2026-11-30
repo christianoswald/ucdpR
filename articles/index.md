@@ -11,7 +11,7 @@
   data](https://christianoswald.github.io/ucdpR/articles/accessing-and-versioning.md):
 - [Spatial and precision-aware
   workflows](https://christianoswald.github.io/ucdpR/articles/spatial-workflows.md):
-- [Uncertainty, precision, and retrospective
+- [Precision and retrospective
   revisions](https://christianoswald.github.io/ucdpR/articles/uncertainty-and-revisions.md):
 - [Uncertainty
   workflows](https://christianoswald.github.io/ucdpR/articles/uncertainty-workflows.md):

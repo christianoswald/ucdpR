@@ -10,14 +10,15 @@ each decision remains visible.
 library(ucdpR)
 
 conflicts <- data.frame(
-  conflict_id = c(1, 2, 3),
-  year = c(2020, 2021, 2021),
-  location = c("A", "B", "C"),
-  low = c(0, 2, 1),
-  best = c(1, 3, 2),
-  high = c(2, 4, 3),
-  latitude = c(10, 20, 30),
-  longitude = c(40, 50, 60)
+  event_id = 1:5,
+  conflict_id = c(1, 1, 1, 2, 2),
+  year = c(2020, 2020, 2021, 2021, 2021),
+  location = c("A", "A", "A", "B", "B"),
+  low = c(0, 1, 2, 1, 2),
+  best = c(1, 2, 3, 2, 3),
+  high = c(2, 3, 4, 3, 5),
+  latitude = c(10, 11, 12, 20, 21),
+  longitude = c(40, 41, 42, 50, 51)
 )
 ```
 
@@ -49,17 +50,18 @@ or model preparation.
 
 schema <- ucdp_schema(conflicts)
 schema[c("variable", "class", "n_missing", "n_unique", "minimum", "maximum")]
-#> # A tibble: 8 × 6
+#> # A tibble: 9 × 6
 #>   variable    class     n_missing n_unique minimum maximum
 #>   <chr>       <chr>         <int>    <int> <chr>   <chr>  
-#> 1 conflict_id numeric           0        3 1       3      
-#> 2 year        numeric           0        2 2020    2021   
-#> 3 location    character         0        3 NA      NA     
-#> 4 low         numeric           0        3 0       2      
-#> 5 best        numeric           0        3 1       3      
-#> 6 high        numeric           0        3 2       4      
-#> 7 latitude    numeric           0        3 10      30     
-#> 8 longitude   numeric           0        3 40      60
+#> 1 event_id    integer           0        5 1       5      
+#> 2 conflict_id numeric           0        2 1       2      
+#> 3 year        numeric           0        2 2020    2021   
+#> 4 location    character         0        2 NA      NA     
+#> 5 low         numeric           0        3 0       2      
+#> 6 best        numeric           0        3 1       3      
+#> 7 high        numeric           0        4 2       5      
+#> 8 latitude    numeric           0        5 10      21     
+#> 9 longitude   numeric           0        5 40      51
 ```
 
 ## Validate assumptions without altering data
@@ -70,7 +72,7 @@ issues.
 
 ``` r
 
-validation <- ucdp_validate(conflicts, key = "conflict_id")
+validation <- ucdp_validate(conflicts, key = "event_id")
 validation$valid
 #> [1] TRUE
 validation$summary
@@ -108,24 +110,40 @@ ucdp_fatalities(
 #> # A tibble: 2 × 7
 #>    year n_observations n_complete n_missing fatalities_low fatalities_best
 #>   <dbl>          <int>      <int>     <int>          <dbl>           <dbl>
-#> 1  2020              1          1         0              0               1
-#> 2  2021              2          2         0              3               5
+#> 1  2020              2          2         0              1               3
+#> 2  2021              3          3         0              5               8
 #> # ℹ 1 more variable: fatalities_high <dbl>
 
 conflict_year <- ucdp_aggregate(
   conflicts,
   unit = "conflict-year",
+  id = "conflict_id",
+  event_id = "event_id",
   fatality_missing = "propagate"
 )
 conflict_year
 #> # A tibble: 3 × 8
 #>   conflict_id  year n_events n_fatality_complete n_fatality_missing
 #>         <dbl> <int>    <int>               <int>              <int>
-#> 1           1  2020        1                   1                  0
-#> 2           2  2021        1                   1                  0
-#> 3           3  2021        1                   1                  0
+#> 1           1  2020        2                   2                  0
+#> 2           1  2021        1                   1                  0
+#> 3           2  2021        2                   2                  0
 #> # ℹ 3 more variables: fatalities_low <dbl>, fatalities_best <dbl>,
 #> #   fatalities_high <dbl>
+
+ucdp_validate(conflict_year, key = c("conflict_id", "year"))
+#> UCDP data validation
+#> Result: valid
+#> Key: conflict_id, year
+#> 
+#> # A tibble: 5 × 3
+#>   check       status  n_issues
+#>   <chr>       <chr>      <int>
+#> 1 keys        pass           0
+#> 2 dates       skipped        0
+#> 3 fatalities  pass           0
+#> 4 coordinates skipped        0
+#> 5 codes       skipped        0
 ```
 
 [`ucdp_aggregate()`](https://christianoswald.github.io/ucdpR/reference/ucdp_aggregate.md)
@@ -200,6 +218,10 @@ ucdp_schema(prio)
 ucdp_validate(prio)
 ```
 
+The pinned version is an illustrative frozen release. A new project
+should select and record the exact release required by its research
+design rather than treating an example version as the current default.
+
 If the original source file should remain alongside the analysis, use
 [`ucdp_download()`](https://christianoswald.github.io/ucdpR/reference/ucdp_download.md)
 and store it in a project directory rather than relying on a temporary
@@ -255,8 +277,10 @@ For each empirical analysis, retain at least:
 2.  the original file or its source URL and checksum;
 3.  the retrieval date and `ucdpR` version;
 4.  the matching codebook and version history;
-5.  validation output and explicit filtering decisions; and
-6.  UCDP’s requested citation.
+5.  validation output and explicit filtering decisions;
+6.  the R and package versions used, for example from
+    [`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html); and
+7.  UCDP’s requested citation.
 
 These records do not eliminate all sources of uncertainty, but they make
 the analytical input reconstructable and revisions auditable.

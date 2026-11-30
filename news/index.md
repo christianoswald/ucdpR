@@ -1,5 +1,22 @@
 # Changelog
 
+## ucdpR 0.8.1
+
+- Audited all package vignettes for executable and substantive
+  consistency.
+- Corrected the `uncertainUCDP` example so mixed violence types are
+  processed one event at a time rather than passed as an unsupported
+  mixed model vector.
+- Revised synthetic examples to distinguish event identifiers from
+  conflict identifiers and to demonstrate meaningful conflict-year
+  aggregation and validation keys.
+- Updated the getting-started guide to reflect all six detailed
+  vignettes and the package’s current aggregation, panel, uncertainty,
+  and interoperability capabilities.
+- Added a precision-sensitivity example, clearer cross-vignette
+  navigation, and guidance that pinned versions are illustrative frozen
+  releases.
+
 ## ucdpR 0.8.0
 
 - Added

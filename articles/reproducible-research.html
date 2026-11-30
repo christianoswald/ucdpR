@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Research workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/accessing-and-versioning.html">Accessing data and managing versions</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-workflows.html">Spatial workflows</a></li>
-    <li><a class="dropdown-item" href="../articles/uncertainty-and-revisions.html">Uncertainty and revisions</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty-and-revisions.html">Precision and revisions</a></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-workflows.html">Uncertainty workflows</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-research.html">Reproducible research</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability</a></li>
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reproducible research with UCDP data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.0/vignettes/reproducible-research.Rmd" class="external-link"><code>vignettes/reproducible-research.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/reproducible-research.Rmd" class="external-link"><code>vignettes/reproducible-research.Rmd</code></a></small>
       <div class="d-none name"><code>reproducible-research.Rmd</code></div>
     </div>
 
@@ -83,14 +83,15 @@ separate so that each decision remains visible.</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/christianoswald/ucdpR" class="external-link">ucdpR</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">conflicts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  conflict_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2021</span>, <span class="fl">2021</span><span class="op">)</span>,</span>
-<span>  location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span><span class="op">)</span>,</span>
-<span>  low <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  best <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  high <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  latitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">20</span>, <span class="fl">30</span><span class="op">)</span>,</span>
-<span>  longitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">50</span>, <span class="fl">60</span><span class="op">)</span></span>
+<span>  event_id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>,</span>
+<span>  conflict_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2020</span>, <span class="fl">2021</span>, <span class="fl">2021</span>, <span class="fl">2021</span><span class="op">)</span>,</span>
+<span>  location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"B"</span><span class="op">)</span>,</span>
+<span>  low <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  best <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  high <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  latitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">11</span>, <span class="fl">12</span>, <span class="fl">20</span>, <span class="fl">21</span><span class="op">)</span>,</span>
+<span>  longitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">41</span>, <span class="fl">42</span>, <span class="fl">50</span>, <span class="fl">51</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="describe-the-object-and-its-coverage">Describe the object and its coverage<a class="anchor" aria-label="anchor" href="#describe-the-object-and-its-coverage"></a>
@@ -114,17 +115,18 @@ before joins, transformations, or model preparation.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">schema</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_schema.html">ucdp_schema</a></span><span class="op">(</span><span class="va">conflicts</span><span class="op">)</span></span>
 <span><span class="va">schema</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"class"</span>, <span class="st">"n_missing"</span>, <span class="st">"n_unique"</span>, <span class="st">"minimum"</span>, <span class="st">"maximum"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 6</span></span></span>
 <span><span class="co">#&gt;   variable    class     n_missing n_unique minimum maximum</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> conflict_id numeric           0        3 1       3      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> year        numeric           0        2 2020    2021   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> location    character         0        3 <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> low         numeric           0        3 0       2      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> best        numeric           0        3 1       3      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> high        numeric           0        3 2       4      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> latitude    numeric           0        3 10      30     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> longitude   numeric           0        3 40      60</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> event_id    integer           0        5 1       5      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> conflict_id numeric           0        2 1       2      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> year        numeric           0        2 2020    2021   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> location    character         0        2 <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> low         numeric           0        3 0       2      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> best        numeric           0        3 1       3      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> high        numeric           0        4 2       5      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> latitude    numeric           0        5 10      21     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span> longitude   numeric           0        5 40      51</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="validate-assumptions-without-altering-data">Validate assumptions without altering data<a class="anchor" aria-label="anchor" href="#validate-assumptions-without-altering-data"></a>
@@ -133,7 +135,7 @@ before joins, transformations, or model preparation.</p>
 present. The result separates a compact summary from record-level
 issues.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">validation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">conflicts</span>, key <span class="op">=</span> <span class="st">"conflict_id"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">validation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">conflicts</span>, key <span class="op">=</span> <span class="st">"event_id"</span><span class="op">)</span></span>
 <span><span class="va">validation</span><span class="op">$</span><span class="va">valid</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="va">validation</span><span class="op">$</span><span class="va">summary</span></span>
@@ -169,24 +171,40 @@ alone.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 7</span></span></span>
 <span><span class="co">#&gt;    year n_observations n_complete n_missing fatalities_low fatalities_best</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  <span style="text-decoration: underline;">2</span>020              1          1         0              0               1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  <span style="text-decoration: underline;">2</span>021              2          2         0              3               5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  <span style="text-decoration: underline;">2</span>020              2          2         0              1               3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  <span style="text-decoration: underline;">2</span>021              3          3         0              5               8</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: fatalities_high &lt;dbl&gt;</span></span></span>
 <span></span>
 <span><span class="va">conflict_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_aggregate.html">ucdp_aggregate</a></span><span class="op">(</span></span>
 <span>  <span class="va">conflicts</span>,</span>
 <span>  unit <span class="op">=</span> <span class="st">"conflict-year"</span>,</span>
+<span>  id <span class="op">=</span> <span class="st">"conflict_id"</span>,</span>
+<span>  event_id <span class="op">=</span> <span class="st">"event_id"</span>,</span>
 <span>  fatality_missing <span class="op">=</span> <span class="st">"propagate"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">conflict_year</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 8</span></span></span>
 <span><span class="co">#&gt;   conflict_id  year n_events n_fatality_complete n_fatality_missing</span></span>
 <span><span class="co">#&gt;         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>           1  <span style="text-decoration: underline;">2</span>020        1                   1                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>           2  <span style="text-decoration: underline;">2</span>021        1                   1                  0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>           3  <span style="text-decoration: underline;">2</span>021        1                   1                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>           1  <span style="text-decoration: underline;">2</span>020        2                   2                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>           1  <span style="text-decoration: underline;">2</span>021        1                   1                  0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>           2  <span style="text-decoration: underline;">2</span>021        2                   2                  0</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 more variables: fatalities_low &lt;dbl&gt;, fatalities_best &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   fatalities_high &lt;dbl&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;">#   fatalities_high &lt;dbl&gt;</span></span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">conflict_year</span>, key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"conflict_id"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; UCDP data validation</span></span>
+<span><span class="co">#&gt; Result: valid</span></span>
+<span><span class="co">#&gt; Key: conflict_id, year</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 3</span></span></span>
+<span><span class="co">#&gt;   check       status  n_issues</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> keys        pass           0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> dates       skipped        0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> fatalities  pass           0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> coordinates skipped        0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> codes       skipped        0</span></span></code></pre></div>
 <p><code><a href="../reference/ucdp_aggregate.html">ucdp_aggregate()</a></code> also supports country, PRIO-GRID, and
 dyad units with yearly or monthly periods. Common entity and fatality
 columns are detected, while <code>id</code>, <code>date</code>,
@@ -256,6 +274,10 @@ the panel must include entities that never appear in the event data.</p>
 <span><span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ucdp_schema.html">ucdp_schema</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span></code></pre></div>
+<p>The pinned version is an illustrative frozen release. A new project
+should select and record the exact release required by its research
+design rather than treating an example version as the current
+default.</p>
 <p>If the original source file should remain alongside the analysis, use
 <code><a href="../reference/ucdp_download.html">ucdp_download()</a></code> and store it in a project directory rather
 than relying on a temporary import.</p>
@@ -306,7 +328,9 @@ publications.</p>
 <li>the original file or its source URL and checksum;</li>
 <li>the retrieval date and <code>ucdpR</code> version;</li>
 <li>the matching codebook and version history;</li>
-<li>validation output and explicit filtering decisions; and</li>
+<li>validation output and explicit filtering decisions;</li>
+<li>the R and package versions used, for example from
+<code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code>; and</li>
 <li>UCDP’s requested citation.</li>
 </ol>
 <p>These records do not eliminate all sources of uncertainty, but they

@@ -1,10 +1,15 @@
-# Uncertainty, precision, and retrospective revisions
+# Precision and retrospective revisions
 
 UCDP data expose more than one form of uncertainty. Event records
 include spatial and temporal precision codes, while successive releases
 may revise previously published observations. `ucdpR` makes both
 dimensions inspectable without converting them into a single substantive
 uncertainty measure.
+
+This vignette focuses on precision codes and revisions between releases.
+For fatality bounds, assumption-based sampling, and systematic
+sensitivity grids, see
+[`vignette("uncertainty-workflows", package = "ucdpR")`](https://christianoswald.github.io/ucdpR/articles/uncertainty-workflows.md).
 
 ``` r
 

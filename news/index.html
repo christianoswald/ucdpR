@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -22,7 +22,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Research workflows</h6></li>
     <li><a class="dropdown-item" href="../articles/accessing-and-versioning.html">Accessing data and managing versions</a></li>
     <li><a class="dropdown-item" href="../articles/spatial-workflows.html">Spatial workflows</a></li>
-    <li><a class="dropdown-item" href="../articles/uncertainty-and-revisions.html">Uncertainty and revisions</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty-and-revisions.html">Precision and revisions</a></li>
     <li><a class="dropdown-item" href="../articles/uncertainty-workflows.html">Uncertainty workflows</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-research.html">Reproducible research</a></li>
     <li><a class="dropdown-item" href="../articles/interoperability.html">Interoperability</a></li>
@@ -39,9 +39,17 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.1" id="ucdpr-081">ucdpR 0.8.1<a class="anchor" aria-label="anchor" href="#ucdpr-081"></a></h2>
+<ul><li>Audited all package vignettes for executable and substantive consistency.</li>
+<li>Corrected the <code>uncertainUCDP</code> example so mixed violence types are processed one event at a time rather than passed as an unsupported mixed model vector.</li>
+<li>Revised synthetic examples to distinguish event identifiers from conflict identifiers and to demonstrate meaningful conflict-year aggregation and validation keys.</li>
+<li>Updated the getting-started guide to reflect all six detailed vignettes and the package’s current aggregation, panel, uncertainty, and interoperability capabilities.</li>
+<li>Added a precision-sensitivity example, clearer cross-vignette navigation, and guidance that pinned versions are illustrative frozen releases.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="ucdpr-080">ucdpR 0.8.0<a class="anchor" aria-label="anchor" href="#ucdpr-080"></a></h2>
 <ul><li>Added <code><a href="../reference/ucdp_uncertainty.html">ucdp_uncertainty()</a></code> to inventory fatality-bound completeness and spatial and temporal precision without collapsing distinct uncertainty dimensions into a single score.</li>
