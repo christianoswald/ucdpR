@@ -365,12 +365,7 @@ resolve_fatality_columns <- function(data, low, best, high, required = FALSE) {
     if (length(absent)) cli::cli_abort("Fatality columns not found: {absent}.")
     return(columns)
   }
-  candidates <- list(
-    c(low = "low", best = "best", high = "high"),
-    c(low = "bd_low", best = "bd_best", high = "bd_high"),
-    c(low = "deaths_low", best = "deaths_best", high = "deaths_high"),
-    c(low = "fatalities_low", best = "fatalities_best", high = "fatalities_high")
-  )
+  candidates <- fatality_column_sets()
   for (candidate in candidates) {
     if (all(candidate %in% names(data))) return(candidate)
   }
@@ -383,18 +378,36 @@ resolve_fatality_columns <- function(data, low, best, high, required = FALSE) {
   NULL
 }
 
+fatality_column_sets <- function() {
+  list(
+    c(low = "low", best = "best", high = "high"),
+    c(low = "bd_low", best = "bd_best", high = "bd_high"),
+    c(low = "deaths_low", best = "deaths_best", high = "deaths_high"),
+    c(low = "fatalities_low", best = "fatalities_best", high = "fatalities_high")
+  )
+}
+
+parse_fatality_estimate <- function(raw) {
+  value <- suppressWarnings(as.numeric(as.character(raw)))
+  list(
+    value = value,
+    invalid = (!is.na(raw) & is.na(value)) |
+      (is.numeric(raw) & is.nan(value)) |
+      (!is.na(value) & !is.finite(value)),
+    negative = is.finite(value) & value < 0
+  )
+}
+
 fatality_values <- function(data, columns) {
   values <- lapply(columns, function(name) {
-    raw <- data[[name]]
-    value <- suppressWarnings(as.numeric(as.character(raw)))
-    invalid <- !is.na(raw) & is.na(value)
-    if (any(invalid)) {
-      cli::cli_abort("Fatality column {.field {name}} contains non-numeric values.")
+    parsed <- parse_fatality_estimate(data[[name]])
+    if (any(parsed$invalid)) {
+      cli::cli_abort("Fatality column {.field {name}} contains non-numeric or non-finite values.")
     }
-    if (any(value < 0, na.rm = TRUE)) {
+    if (any(parsed$negative)) {
       cli::cli_abort("Fatality column {.field {name}} contains negative values.")
     }
-    value
+    parsed$value
   })
   names(values) <- names(columns)
   values

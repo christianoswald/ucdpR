@@ -270,17 +270,27 @@ ucdp_versions <- function(dataset, format = NULL,
   out <- ucdp_search(resolve_alias(dataset), catalog = catalog)
   if (!is.null(format)) out <- out[out$format %in% tolower(format), , drop = FALSE]
   if (!nrow(out)) cli::cli_abort("No releases matching {.val {dataset}} were found.")
-  key <- numeric_version_key(out$version)
-  out[order(key, decreasing = TRUE, na.last = TRUE), , drop = FALSE]
+  versions <- normalize_version_id(out$version)
+  comparable <- which(is_dotted_ucdp_version(versions))
+  sorted <- if (length(comparable)) {
+    comparable[order_ucdp_versions(versions[comparable])]
+  } else {
+    integer()
+  }
+  out[c(sorted, setdiff(seq_len(nrow(out)), comparable)), , drop = FALSE]
 }
 
-numeric_version_key <- function(x) {
-  vapply(x, function(one) {
-    if (is.na(one)) return(NA_real_)
-    matches <- regmatches(one, gregexpr("[0-9]+", one))[[1L]]
-    if (!length(matches)) return(NA_real_)
-    bits <- utils::head(as.numeric(matches), 5L)
-    sum(bits / c(1, 1e2, 1e4, 1e6, 1e8)[seq_along(bits)])
-  }, numeric(1))
+is_dotted_ucdp_version <- function(x) {
+  !is.na(x) & grepl("^[0-9]{1,9}([.][0-9]{1,9})*$", x)
+}
+
+order_ucdp_versions <- function(x) {
+  components <- lapply(strsplit(x, ".", fixed = TRUE), as.integer)
+  fields <- lapply(seq_len(max(lengths(components))), function(i) {
+    vapply(components, function(parts) {
+      if (i <= length(parts)) parts[[i]] else 0L
+    }, integer(1))
+  })
+  do.call(order, c(fields, decreasing = TRUE))
 }
 

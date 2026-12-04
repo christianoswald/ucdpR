@@ -81,7 +81,9 @@ extract_ucdp_citation <- function(page, dataset) {
 #'   series.
 #' @param catalog Optional current catalog.
 #' @return A one-row tibble with the supplied and current versions and a
-#'   logical `update_available` value.
+#'   logical `update_available` value. Dotted numeric identifiers are compared
+#'   component by component. An exact match to the selected current release
+#'   is not an update; an indeterminate comparison returns `NA`.
 #' @export
 #' @examples
 #' catalog <- tibble::tibble(
@@ -115,16 +117,28 @@ ucdp_update_available <- function(dataset, version, variant = NULL,
     x <- x[!is.na(x$source) & x$source == "current", , drop = FALSE]
   }
   versions <- unique(stats::na.omit(normalize_version_id(x$version)))
-  if (!length(versions)) cli::cli_abort("No version information was found for {.val {dataset}}.")
-  keys <- numeric_version_key(versions)
-  current <- if (any(!is.na(keys))) {
-    versions[[which.max(keys)]]
-  } else {
-    sort(versions, decreasing = TRUE)[[1L]]
-  }
   installed <- normalize_version_id(version)
+  if (!nzchar(installed)) {
+    cli::cli_abort("{.arg version} must be one non-empty version identifier.")
+  }
+  versions <- versions[nzchar(versions)]
+  if (!length(versions)) cli::cli_abort("No version information was found for {.val {dataset}}.")
+  current <- if (length(versions) == 1L) {
+    versions[[1L]]
+  } else if (all(is_dotted_ucdp_version(versions))) {
+    versions[[order_ucdp_versions(versions)[[1L]]]]
+  } else {
+    NA_character_
+  }
+  update <- if (!is.na(current) && identical(current, installed)) {
+    FALSE
+  } else if (all(is_dotted_ucdp_version(c(current, installed)))) {
+    numeric_version(current) > numeric_version(installed)
+  } else {
+    NA
+  }
   tibble::tibble(dataset = dataset, installed_version = as.character(version),
                  current_version = current,
-                 update_available = !identical(installed, current))
+                 update_available = update)
 }
 

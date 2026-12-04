@@ -4,6 +4,8 @@
 #' relevant to UCDP data. It does not alter the input and does not claim that a
 #' flagged value is necessarily a coding error; warnings identify records that
 #' merit inspection.
+#' Fatality checks use recognized estimate columns, not free-text scenario
+#' labels, and allow non-monotonic triplets as warnings.
 #'
 #' @param data A data frame containing UCDP data.
 #' @param dataset Optional dataset label used in the returned metadata.
@@ -194,30 +196,34 @@ validate_dates <- function(data) {
 
 validate_fatalities <- function(data) {
   names_lower <- tolower(names(data))
-  candidate <- grepl("(^|_)(best|low|high)$|death|fatal", names_lower)
+  triples <- fatality_column_sets()
+  known <- c(unlist(triples, use.names = FALSE), "deaths_a", "deaths_b",
+             "deaths_civilians", "deaths_unknown", "deaths", "fatalities")
+  candidate <- names_lower %in% known
   fatality_names <- names(data)[candidate]
   if (!length(fatality_names)) return(validation_result(applicable = FALSE))
   issues <- lapply(fatality_names, function(name) {
     raw <- data[[name]]
-    value <- suppressWarnings(as.numeric(as.character(raw)))
-    nonempty <- !is.na(raw) & nzchar(trimws(as.character(raw)))
-    invalid <- which(nonempty & is.na(value))
-    negative <- which(!is.na(value) & value < 0)
+    parsed <- parse_fatality_estimate(raw)
+    invalid <- which(parsed$invalid)
+    negative <- which(parsed$negative)
     bind_validation_issues(
       validation_issue("fatalities", "error", invalid, name, raw[invalid],
-                       "Fatality estimate is not numeric."),
+                       "Fatality estimate is not numeric or is non-finite."),
       validation_issue("fatalities", "error", negative, name, raw[negative],
                        "Fatality estimate is negative.")
     )
   })
-  triples <- list(c("low", "best", "high"), c("bd_low", "bd_best", "bd_high"),
-                  c("deaths_low", "deaths_best", "deaths_high"))
   for (triple in triples) {
-    if (!all(triple %in% names(data))) next
-    low <- suppressWarnings(as.numeric(data[[triple[[1L]]]]))
-    best <- suppressWarnings(as.numeric(data[[triple[[2L]]]]))
-    high <- suppressWarnings(as.numeric(data[[triple[[3L]]]]))
-    rows <- which(!is.na(low) & !is.na(best) & !is.na(high) &
+    indices <- match(triple, names_lower)
+    if (anyNA(indices)) next
+    triple <- names(data)[indices]
+    estimates <- lapply(data[triple], parse_fatality_estimate)
+    low <- estimates[[1L]]$value
+    best <- estimates[[2L]]$value
+    high <- estimates[[3L]]$value
+    rows <- which(is.finite(low) & is.finite(best) & is.finite(high) &
+                    low >= 0 & best >= 0 & high >= 0 &
                     (low > best | best > high))
     issues[[length(issues) + 1L]] <- validation_issue(
       "fatalities", "warning", rows, triple,

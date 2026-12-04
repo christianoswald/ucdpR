@@ -28,6 +28,8 @@ An object of class \code{ucdp_validation} with \code{valid}, \code{summary},
 relevant to UCDP data. It does not alter the input and does not claim that a
 flagged value is necessarily a coding error; warnings identify records that
 merit inspection.
+Fatality checks use recognized estimate columns, not free-text scenario
+labels, and allow non-monotonic triplets as warnings.
 }
 \examples{
 example <- data.frame(

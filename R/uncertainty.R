@@ -263,8 +263,7 @@ ucdp_sample_fatalities <- function(
         n, values$low[[i]], values$best[[i]], values$high[[i]], distribution
       )
     }, integer(n))
-    if (nrow(original) == 1L) matrix <- base::matrix(matrix, ncol = 1L)
-    matrix
+    base::matrix(matrix, nrow = n, ncol = nrow(original))
   })
 
   identifiers <- if (length(id)) original[id] else data.frame(

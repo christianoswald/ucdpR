@@ -42,7 +42,11 @@ distribution of precision codes.
 
 ```{r}
 ucdp_uncertainty(events)
-ucdp_uncertainty(events, by = "year")
+by_year <- ucdp_uncertainty(events, by = "year")
+by_year[by_year$metric %in% c(
+  "n_complete", "n_nonmonotonic", "share_nonmonotonic",
+  "mean_bound_width", "mean_estimate_range"
+), ]
 ```
 
 The output keeps fatality, spatial, and temporal dimensions separate. A wider
@@ -54,6 +58,11 @@ produce a `high` value below `best` or `low`. `ucdpR` preserves those published
 values and reports `n_nonmonotonic`, `share_nonmonotonic`,
 `n_low_above_best`, and `n_best_above_high` as diagnostics. Do not sort or
 replace these estimates merely to impose `low <= best <= high`.
+
+`share_nonmonotonic` divides by all observations in the group, including
+incomplete triplets. The legacy width metric uses signed `high - low` where
+both endpoints are present; the estimate range uses maximum minus minimum
+across complete triplets and is never negative.
 
 ## Treat reported estimates as scenarios
 
@@ -127,8 +136,21 @@ sensitivity <- ucdp_sensitivity(
 )
 
 sensitivity$specifications
-sensitivity$results
+results <- sensitivity$results
+results$meets_threshold <- results$fatalities >= 11
+best <- results[results$.scenario == "best", ]
+stopifnot(
+  best$meets_threshold[best$.where_precision == "all" & best$.date_precision == "all"],
+  !best$meets_threshold[best$.where_precision == "precise" &
+                         best$.date_precision == "precise"]
+)
+results[c(".scenario", ".where_precision", ".date_precision",
+          "fatalities", "meets_threshold")]
 ```
+
+Eleven fatalities is an illustrative decision threshold, not a UCDP definition.
+The all-events best estimate meets it; applying both precision filters drops
+the best estimate below it. The conclusion depends on the analytical rule.
 
 Compare the fatality result with the best estimate within each precision rule:
 

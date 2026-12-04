@@ -94,3 +94,20 @@ test_that("strict integer parsing rejects non-finite and fractional values", {
   expect_equal(parsed$value[1:4], c(1L, 2L, NA_integer_, NA_integer_))
   expect_true(all(parsed$invalid[5:7]))
 })
+test_that("fatality validation ignores labels and parses factor values", {
+  x <- data.frame(
+    fatalities_low = factor(c("2", "7"), levels = c("7", "2")),
+    fatalities_best = factor(c("3", "7")),
+    fatalities_high = factor(c("4", "3")),
+    fatality_scenario = c("low", "high")
+  )
+  out <- ucdp_validate(x, checks = "fatalities")
+  expect_true(out$valid)
+  expect_identical(out$issues$row, 2L)
+  expect_identical(out$issues$value, "7 / 7 / 3")
+  expect_equal(ucdp_fatalities(x)$fatalities_high, 7)
+  x$fatalities_best <- c(Inf, NaN)
+  expect_false(ucdp_validate(x, checks = "fatalities")$valid)
+  expect_error(ucdp_fatalities(x), "non-finite")
+})
+

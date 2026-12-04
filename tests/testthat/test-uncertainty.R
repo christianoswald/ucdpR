@@ -364,3 +364,17 @@ test_that("uncertainUCDP adapter supports explicit columns", {
     "identify.*type_of_violence"
   )
 })
+test_that("one or multiple draws retain their shape in either format", {
+  x <- data.frame(id = 1:2, low = c(2, 4), best = c(2, 4), high = c(2, 4))
+  for (n in c(1L, 3L)) {
+    listed <- ucdp_sample_fatalities(x, n = n, format = "list", seed = 2)
+    long <- ucdp_sample_fatalities(x, n = n, format = "long", seed = 2)
+    expect_length(listed, n)
+    expect_equal(nrow(long), 2L * n)
+    for (draw in seq_len(n)) {
+      expect_equal(listed[[draw]]$.ucdp_sampled_fatalities, c(2, 4))
+      expect_equal(long$fatalities[long$.draw == draw], c(2, 4))
+    }
+  }
+})
+

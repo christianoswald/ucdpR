@@ -42,3 +42,35 @@ test_that("archive member validation rejects unsafe extraction paths", {
     )
   }
 })
+test_that("temporary imports leave existing files intact on success and failure", {
+  skip_if_not_installed("readr")
+  skip_if_not("local_mocked_bindings" %in% getNamespaceExports("testthat"))
+  destination <- withr::local_tempdir()
+  original <- file.path(destination, "ged.csv")
+  writeLines("original contents", original)
+  staging <- NULL
+  local_mocked_bindings(
+    ucdp_download = function(dataset, dest_dir, ...) {
+      staging <<- dest_dir
+      path <- file.path(dest_dir, "ged.csv")
+      writeLines(c("id", "1"), path)
+      path
+    },
+    .package = "ucdpR"
+  )
+
+  out <- ucdp_get("ged", dest_dir = destination)
+  expect_equal(out$id, 1)
+  expect_false(dir.exists(staging))
+  expect_equal(readLines(original), "original contents")
+
+  expect_error(ucdp_get("ged", dest_dir = destination, col_types = 42))
+  expect_false(dir.exists(staging))
+  expect_equal(readLines(original), "original contents")
+  expect_identical(list.files(destination), "ged.csv")
+  retained <- ucdp_get("ged", dest_dir = destination, keep_file = TRUE,
+                       overwrite = TRUE)
+  expect_equal(retained$id, 1)
+  expect_equal(readLines(original), c("id", "1"))
+})
+

@@ -68,3 +68,22 @@ test_that("update checks can select formats and variants", {
   expect_false(out$update_available)
 })
 
+test_that("versions are ordered by components and unknown comparisons are explicit", {
+  catalog <- fixture_catalog()[1:2, ]
+  catalog$source <- "current"
+  catalog$version <- c("25.0.100", "25.1")
+  expect_identical(ucdp_versions("ged", catalog = catalog)$version,
+                   c("25.1", "25.0.100"))
+  expect_true(ucdp_update_available("ged", "25.0.100", catalog = catalog)$update_available)
+  expect_false(ucdp_update_available("ged", "26.1", catalog = catalog)$update_available)
+  expect_false(ucdp_update_available("ged", "v25.1.0", catalog = catalog)$update_available)
+
+  catalog$version <- "custom-2026"
+  expect_false(ucdp_update_available("ged", "custom-2026", catalog = catalog)$update_available)
+  expect_true(is.na(ucdp_update_available("ged", "25.1", catalog = catalog)$update_available))
+  catalog$version <- c("custom-2026", "25.1")
+  out <- ucdp_update_available("ged", "25.1", catalog = catalog)
+  expect_true(is.na(out$current_version))
+  expect_true(is.na(out$update_available))
+})
+

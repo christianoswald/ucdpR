@@ -46,8 +46,9 @@ catalog. Use \code{\link[=ucdp_versions]{ucdp_versions()}} to inspect downloadab
 \item{...}{Additional arguments passed to the relevant reader (\code{readr},
 \code{readxl}, or \code{haven}).}
 
-\item{keep_file}{Keep the downloaded file? The default stores it in a
-temporary directory and removes it after import.}
+\item{keep_file}{Keep the downloaded file in \code{dest_dir}? The default
+downloads into a private temporary directory and leaves \code{dest_dir}
+untouched. \code{overwrite} controls replacement when retaining the file.}
 }
 \value{
 An imported data object. CSV files return a tibble; Excel and Stata

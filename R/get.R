@@ -3,8 +3,9 @@
 #' @inheritParams ucdp_download
 #' @param ... Additional arguments passed to the relevant reader (`readr`,
 #'   `readxl`, or `haven`).
-#' @param keep_file Keep the downloaded file? The default stores it in a
-#'   temporary directory and removes it after import.
+#' @param keep_file Keep the downloaded file in `dest_dir`? The default
+#'   downloads into a private temporary directory and leaves `dest_dir`
+#'   untouched. `overwrite` controls replacement when retaining the file.
 #' @return An imported data object. CSV files return a tibble; Excel and Stata
 #'   files return the objects produced by `readxl` and `haven`.
 #' @export
@@ -19,6 +20,15 @@ ucdp_get <- function(dataset, format = "csv", variant = NULL, version = NULL,
                      dest_dir = tempdir(), overwrite = TRUE,
                      include_historical = !is.null(version), quiet = FALSE,
                      catalog = NULL, ..., keep_file = FALSE) {
+  validate_flag(keep_file, "keep_file")
+  validate_flag(overwrite, "overwrite")
+  if (!keep_file) {
+    dest_dir <- tempfile("ucdpR-import-")
+    if (!dir.create(dest_dir, mode = "0700")) {
+      cli::cli_abort("Could not create a temporary import directory.")
+    }
+    on.exit(unlink(dest_dir, recursive = TRUE), add = TRUE)
+  }
   path <- ucdp_download(
     dataset = dataset, format = format, variant = variant, version = version,
     dest_dir = dest_dir, overwrite = overwrite,
@@ -27,8 +37,6 @@ ucdp_get <- function(dataset, format = "csv", variant = NULL, version = NULL,
   provenance <- attributes(path)[c(
     "ucdp_record", "ucdp_version", "md5", "retrieved_at", "ucdpR_version"
   )]
-  original_path <- path
-  if (!keep_file) on.exit(unlink(original_path), add = TRUE)
   ext <- tolower(tools::file_ext(path))
   if (ext == "zip") {
     unpack_dir <- tempfile("ucdpR-")
