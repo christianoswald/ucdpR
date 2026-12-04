@@ -241,6 +241,47 @@ ucdp_as_sf(events, missing = "drop")
 
 ## Assign events to PRIO-GRID cells
 
+First try the workflow offline with a toy grid. Its identifiers are
+synthetic, not official PRIO-GRID IDs. Check unmatched events before
+aggregating, so their exclusion is a deliberate decision.
+
+``` r
+
+toy_grid <- terra::rast(
+  nrows = 2, ncols = 2, xmin = 9, xmax = 22, ymin = 39, ymax = 52,
+  crs = "EPSG:4326"
+)
+toy_grid <- terra::setValues(toy_grid, 1:4)
+assigned <- ucdp_to_priogrid(events, grid = toy_grid)
+assigned[is.na(assigned$pgid), c("id", "year", "where_prec")]
+#> # A tibble: 1 × 3
+#>      id  year where_prec
+#>   <int> <dbl>      <dbl>
+#> 1     6  2021          6
+
+matched <- assigned[!is.na(assigned$pgid), ]
+all_grid_year <- ucdp_aggregate(matched, unit = "grid-year", id = "pgid")
+strict_grid_year <- ucdp_aggregate(
+  ucdp_filter_precision(matched, where_prec = 1:2),
+  unit = "grid-year", id = "pgid"
+)
+stopifnot(sum(is.na(assigned$pgid)) == 1L,
+          sum(all_grid_year$n_events) == 5L,
+          sum(strict_grid_year$n_events) == 3L)
+data.frame(
+  rule = c("all matched", "spatial precision 1-2"),
+  events = c(sum(all_grid_year$n_events), sum(strict_grid_year$n_events)),
+  best_fatalities = c(sum(all_grid_year$fatalities_best),
+                      sum(strict_grid_year$fatalities_best))
+)
+#>                    rule events best_fatalities
+#> 1           all matched      5              14
+#> 2 spatial precision 1-2      3               9
+```
+
+Compare both event counts and fatalities: the records excluded by a
+stricter location rule need not be representative of retained events.
+
 The resulting object is an ordinary `sf` data frame and can be
 transformed, intersected, or joined using standard spatial operations.
 For the released `priogrid` package,

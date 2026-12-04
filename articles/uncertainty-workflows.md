@@ -48,21 +48,24 @@ ucdp_uncertainty(events)
 #>  9 fatality  mean_bound_width   2                  6
 #> 10 fatality  median_bound_width 3                  6
 #> # ℹ 12 more rows
-ucdp_uncertainty(events, by = "year")
-#> # A tibble: 44 × 5
-#>     year dimension metric             value n_observations
-#>    <dbl> <chr>     <chr>              <dbl>          <int>
-#>  1  2020 fatality  n_complete          3                 3
-#>  2  2020 fatality  n_partial           0                 3
-#>  3  2020 fatality  n_all_missing       0                 3
-#>  4  2020 fatality  share_complete      1                 3
-#>  5  2020 fatality  n_nonmonotonic      0                 3
-#>  6  2020 fatality  share_nonmonotonic  0                 3
-#>  7  2020 fatality  n_low_above_best    0                 3
-#>  8  2020 fatality  n_best_above_high   0                 3
-#>  9  2020 fatality  mean_bound_width    2.67              3
-#> 10  2020 fatality  median_bound_width  3                 3
-#> # ℹ 34 more rows
+by_year <- ucdp_uncertainty(events, by = "year")
+by_year[by_year$metric %in% c(
+  "n_complete", "n_nonmonotonic", "share_nonmonotonic",
+  "mean_bound_width", "mean_estimate_range"
+), ]
+#> # A tibble: 10 × 5
+#>     year dimension metric              value n_observations
+#>    <dbl> <chr>     <chr>               <dbl>          <int>
+#>  1  2020 fatality  n_complete          3                  3
+#>  2  2020 fatality  n_nonmonotonic      0                  3
+#>  3  2020 fatality  share_nonmonotonic  0                  3
+#>  4  2020 fatality  mean_bound_width    2.67               3
+#>  5  2020 fatality  mean_estimate_range 2.67               3
+#>  6  2021 fatality  n_complete          2                  3
+#>  7  2021 fatality  n_nonmonotonic      1                  3
+#>  8  2021 fatality  share_nonmonotonic  0.333              3
+#>  9  2021 fatality  mean_bound_width    1                  3
+#> 10  2021 fatality  mean_estimate_range 2.5                3
 ```
 
 The output keeps fatality, spatial, and temporal dimensions separate. A
@@ -76,6 +79,11 @@ preserves those published values and reports `n_nonmonotonic`,
 `share_nonmonotonic`, `n_low_above_best`, and `n_best_above_high` as
 diagnostics. Do not sort or replace these estimates merely to impose
 `low <= best <= high`.
+
+`share_nonmonotonic` divides by all observations in the group, including
+incomplete triplets. The legacy width metric uses signed `high - low`
+where both endpoints are present; the estimate range uses maximum minus
+minimum across complete triplets and is never negative.
 
 ## Treat reported estimates as scenarios
 
@@ -238,23 +246,37 @@ sensitivity$specifications
 #> 10             10 high      all              precise              3 ok     NA   
 #> 11             11 high      precise          all                  3 ok     NA   
 #> 12             12 high      precise          precise              3 ok     NA
-sensitivity$results
-#> # A tibble: 12 × 6
-#>    .specification .scenario .where_precision .date_precision events fatalities
-#>             <int> <chr>     <chr>            <chr>            <dbl>      <dbl>
-#>  1              1 low       all              all                  5          8
-#>  2              2 low       all              precise              3          7
-#>  3              3 low       precise          all                  3          7
-#>  4              4 low       precise          precise              3          7
-#>  5              5 best      all              all                  5         13
-#>  6              6 best      all              precise              3         10
-#>  7              7 best      precise          all                  3         10
-#>  8              8 best      precise          precise              3         10
-#>  9              9 high      all              all                  5         18
-#> 10             10 high      all              precise              3         12
-#> 11             11 high      precise          all                  3         12
-#> 12             12 high      precise          precise              3         12
+results <- sensitivity$results
+results$meets_threshold <- results$fatalities >= 11
+best <- results[results$.scenario == "best", ]
+stopifnot(
+  best$meets_threshold[best$.where_precision == "all" & best$.date_precision == "all"],
+  !best$meets_threshold[best$.where_precision == "precise" &
+                         best$.date_precision == "precise"]
+)
+results[c(".scenario", ".where_precision", ".date_precision",
+          "fatalities", "meets_threshold")]
+#> # A tibble: 12 × 5
+#>    .scenario .where_precision .date_precision fatalities meets_threshold
+#>    <chr>     <chr>            <chr>                <dbl> <lgl>          
+#>  1 low       all              all                      8 FALSE          
+#>  2 low       all              precise                  7 FALSE          
+#>  3 low       precise          all                      7 FALSE          
+#>  4 low       precise          precise                  7 FALSE          
+#>  5 best      all              all                     13 TRUE           
+#>  6 best      all              precise                 10 FALSE          
+#>  7 best      precise          all                     10 FALSE          
+#>  8 best      precise          precise                 10 FALSE          
+#>  9 high      all              all                     18 TRUE           
+#> 10 high      all              precise                 12 TRUE           
+#> 11 high      precise          all                     12 TRUE           
+#> 12 high      precise          precise                 12 TRUE
 ```
+
+Eleven fatalities is an illustrative decision threshold, not a UCDP
+definition. The all-events best estimate meets it; applying both
+precision filters drops the best estimate below it. The conclusion
+depends on the analytical rule.
 
 Compare the fatality result with the best estimate within each precision
 rule:

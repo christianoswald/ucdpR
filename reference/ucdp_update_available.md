@@ -39,7 +39,9 @@ ucdp_update_available(
 ## Value
 
 A one-row tibble with the supplied and current versions and a logical
-`update_available` value.
+`update_available` value. Dotted numeric identifiers are compared
+component by component. An exact match to the selected current release
+is not an update; an indeterminate comparison returns `NA`.
 
 ## Examples
 

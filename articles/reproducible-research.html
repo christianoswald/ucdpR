@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reproducible research with UCDP data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.2/vignettes/reproducible-research.Rmd" class="external-link"><code>vignettes/reproducible-research.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/reproducible-research.Rmd" class="external-link"><code>vignettes/reproducible-research.Rmd</code></a></small>
       <div class="d-none name"><code>reproducible-research.Rmd</code></div>
     </div>
 
@@ -235,15 +235,16 @@ produces a partial total and reports completeness counts; and
 <span>  start <span class="op">=</span> <span class="fl">2019</span>,</span>
 <span>  end <span class="op">=</span> <span class="fl">2023</span>,</span>
 <span>  coverage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2022</span><span class="op">)</span>,</span>
+<span>  universe <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
 <span>  fill <span class="op">=</span> <span class="st">"zero"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">panel</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"conflict_id"</span>, <span class="st">"year"</span>, <span class="st">"n_events"</span>, <span class="st">".ucdp_observed"</span>,</span>
 <span>  <span class="st">".ucdp_in_coverage"</span>, <span class="st">".ucdp_fill"</span></span>
 <span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 15 × 6</span></span></span>
 <span><span class="co">#&gt;    conflict_id  year n_events .ucdp_observed .ucdp_in_coverage .ucdp_fill      </span></span>
-<span><span class="co">#&gt;          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           </span></span>
+<span><span class="co">#&gt;          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>           1  <span style="text-decoration: underline;">2</span>019       <span style="color: #BB0000;">NA</span> FALSE          FALSE             outside_coverage</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>           1  <span style="text-decoration: underline;">2</span>020        1 TRUE           TRUE              observed        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>           1  <span style="text-decoration: underline;">2</span>021        0 FALSE          TRUE              zero_filled     </span></span>
@@ -253,7 +254,12 @@ produces a partial total and reports completeness counts; and
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>           2  <span style="text-decoration: underline;">2</span>020        0 FALSE          TRUE              zero_filled     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>           2  <span style="text-decoration: underline;">2</span>021        1 TRUE           TRUE              observed        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>           2  <span style="text-decoration: underline;">2</span>022        0 FALSE          TRUE              zero_filled     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>           2  <span style="text-decoration: underline;">2</span>023       <span style="color: #BB0000;">NA</span> FALSE          FALSE             outside_coverage</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>           2  <span style="text-decoration: underline;">2</span>023       <span style="color: #BB0000;">NA</span> FALSE          FALSE             outside_coverage</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>           3  <span style="text-decoration: underline;">2</span>019       <span style="color: #BB0000;">NA</span> FALSE          FALSE             outside_coverage</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>           3  <span style="text-decoration: underline;">2</span>020        0 FALSE          TRUE              zero_filled     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>           3  <span style="text-decoration: underline;">2</span>021        0 FALSE          TRUE              zero_filled     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>           3  <span style="text-decoration: underline;">2</span>022        0 FALSE          TRUE              zero_filled     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span>           3  <span style="text-decoration: underline;">2</span>023       <span style="color: #BB0000;">NA</span> FALSE          FALSE             outside_coverage</span></span></code></pre></div>
 <p>Rows introduced to complete the panel remain identifiable. A
 zero-filled row does not prove that UCDP observed a true zero; it
 records the analyst’s chosen completion rule. Supplying
@@ -264,23 +270,37 @@ rows have <code>.ucdp_in_coverage = FALSE</code>,
 Coverage can be global, as above, or entity-specific. Use
 <code>fill = "missing"</code> when unobserved combinations inside
 coverage should remain missing, and supply <code>universe</code> when
-the panel must include entities that never appear in the event data.</p>
+the panel must include entities that never appear in the event data.
+Here, conflict 3 is included only because it is in the declared
+universe. In an applied study that universe should come from the
+research design or a separate roster, not from an arbitrary sequence of
+IDs.</p>
 </div>
 <div class="section level2">
 <h2 id="retain-provenance-with-live-data">Retain provenance with live data<a class="anchor" aria-label="anchor" href="#retain-provenance-with-live-data"></a>
 </h2>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prio</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span><span class="st">"prio"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="st">"provenance"</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">prio</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span></span>
+<span>  <span class="st">"prio"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span>,</span>
+<span>  dest_dir <span class="op">=</span> <span class="st">"data-raw"</span>, keep_file <span class="op">=</span> <span class="cn">TRUE</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span>, <span class="st">"provenance/prio-25.1.csv"</span>,</span>
+<span>                 row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ucdp_schema.html">ucdp_schema</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">validation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">prio</span>, key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"conflict_id"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">validation</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">validation</span><span class="op">$</span><span class="va">valid</span><span class="op">)</span></span></code></pre></div>
 <p>The pinned version is an illustrative frozen release. A new project
 should select and record the exact release required by its research
 design rather than treating an example version as the current
 default.</p>
-<p>If the original source file should remain alongside the analysis, use
-<code><a href="../reference/ucdp_download.html">ucdp_download()</a></code> and store it in a project directory rather
-than relying on a temporary import.</p>
+<p>This first-run example stores the original archive alongside a
+metadata record. Archive and metadata together let you verify the
+checksum later. On a rerun, use the saved analytical input or the
+archived file rather than overwriting the original download. The
+conflict panel above uses synthetic events; the live PRIO data here are
+already at conflict-year level.</p>
 </div>
 <div class="section level2">
 <h2 id="keep-documentation-with-the-release">Keep documentation with the release<a class="anchor" aria-label="anchor" href="#keep-documentation-with-the-release"></a>
@@ -295,7 +315,7 @@ attribution requested by UCDP.</p>
 <span><span class="fu"><a href="../reference/ucdp_version_history.html">ucdp_version_history</a></span><span class="op">(</span></span>
 <span>  <span class="st">"prio"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, dest_dir <span class="op">=</span> <span class="st">"documentation"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ucdp_cite.html">ucdp_cite</a></span><span class="op">(</span><span class="st">"prio"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ucdp_cite.html">ucdp_cite</a></span><span class="op">(</span><span class="st">"prio"</span>, version <span class="op">=</span> <span class="st">"25.1"</span><span class="op">)</span> <span class="co"># Current guidance, annotated with the release used</span></span></code></pre></div>
 <p>Exact historical documentation is returned only when UCDP explicitly
 lists a matching artifact. The package does not silently substitute a
 current codebook for an older release.</p>

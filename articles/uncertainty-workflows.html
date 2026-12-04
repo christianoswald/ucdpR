@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Uncertainty workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.2/vignettes/uncertainty-workflows.Rmd" class="external-link"><code>vignettes/uncertainty-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/uncertainty-workflows.Rmd" class="external-link"><code>vignettes/uncertainty-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>uncertainty-workflows.Rmd</code></div>
     </div>
 
@@ -118,21 +118,24 @@ and the distribution of precision codes.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> fatality  mean_bound_width   2                  6</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> fatality  median_bound_width 3                  6</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 12 more rows</span></span></span>
-<span><span class="fu"><a href="../reference/ucdp_uncertainty.html">ucdp_uncertainty</a></span><span class="op">(</span><span class="va">events</span>, by <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 44 × 5</span></span></span>
-<span><span class="co">#&gt;     year dimension metric             value n_observations</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_complete          3                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_partial           0                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_all_missing       0                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>  <span style="text-decoration: underline;">2</span>020 fatality  share_complete      1                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_nonmonotonic      0                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>  <span style="text-decoration: underline;">2</span>020 fatality  share_nonmonotonic  0                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_low_above_best    0                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_best_above_high   0                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">2</span>020 fatality  mean_bound_width    2.67              3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>020 fatality  median_bound_width  3                 3</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 34 more rows</span></span></span></code></pre></div>
+<span><span class="va">by_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_uncertainty.html">ucdp_uncertainty</a></span><span class="op">(</span><span class="va">events</span>, by <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span></span>
+<span><span class="va">by_year</span><span class="op">[</span><span class="va">by_year</span><span class="op">$</span><span class="va">metric</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"n_complete"</span>, <span class="st">"n_nonmonotonic"</span>, <span class="st">"share_nonmonotonic"</span>,</span>
+<span>  <span class="st">"mean_bound_width"</span>, <span class="st">"mean_estimate_range"</span></span>
+<span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 5</span></span></span>
+<span><span class="co">#&gt;     year dimension metric              value n_observations</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_complete          3                  3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>  <span style="text-decoration: underline;">2</span>020 fatality  n_nonmonotonic      0                  3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>  <span style="text-decoration: underline;">2</span>020 fatality  share_nonmonotonic  0                  3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>  <span style="text-decoration: underline;">2</span>020 fatality  mean_bound_width    2.67               3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>  <span style="text-decoration: underline;">2</span>020 fatality  mean_estimate_range 2.67               3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>  <span style="text-decoration: underline;">2</span>021 fatality  n_complete          2                  3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>  <span style="text-decoration: underline;">2</span>021 fatality  n_nonmonotonic      1                  3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">2</span>021 fatality  share_nonmonotonic  0.333              3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">2</span>021 fatality  mean_bound_width    1                  3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>021 fatality  mean_estimate_range 2.5                3</span></span></code></pre></div>
 <p>The output keeps fatality, spatial, and temporal dimensions separate.
 A wider fatality range is not interchangeable with a less precise
 location.</p>
@@ -145,6 +148,11 @@ used to avoid double counting in summary events can produce a
 <code>n_low_above_best</code>, and <code>n_best_above_high</code> as
 diagnostics. Do not sort or replace these estimates merely to impose
 <code>low &lt;= best &lt;= high</code>.</p>
+<p><code>share_nonmonotonic</code> divides by all observations in the
+group, including incomplete triplets. The legacy width metric uses
+signed <code>high - low</code> where both endpoints are present; the
+estimate range uses maximum minus minimum across complete triplets and
+is never negative.</p>
 </div>
 <div class="section level2">
 <h2 id="treat-reported-estimates-as-scenarios">Treat reported estimates as scenarios<a class="anchor" aria-label="anchor" href="#treat-reported-estimates-as-scenarios"></a>
@@ -294,22 +302,35 @@ vector, or a one-row data frame for each specification.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>             10 high      all              precise              3 ok     <span style="color: #BB0000;">NA</span>   </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>             11 high      precise          all                  3 ok     <span style="color: #BB0000;">NA</span>   </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>             12 high      precise          precise              3 ok     <span style="color: #BB0000;">NA</span></span></span>
-<span><span class="va">sensitivity</span><span class="op">$</span><span class="va">results</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 6</span></span></span>
-<span><span class="co">#&gt;    .specification .scenario .where_precision .date_precision events fatalities</span></span>
-<span><span class="co">#&gt;             <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>              1 low       all              all                  5          8</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>              2 low       all              precise              3          7</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>              3 low       precise          all                  3          7</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>              4 low       precise          precise              3          7</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>              5 best      all              all                  5         13</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>              6 best      all              precise              3         10</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>              7 best      precise          all                  3         10</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>              8 best      precise          precise              3         10</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>              9 high      all              all                  5         18</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>             10 high      all              precise              3         12</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>             11 high      precise          all                  3         12</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>             12 high      precise          precise              3         12</span></span></code></pre></div>
+<span><span class="va">results</span> <span class="op">&lt;-</span> <span class="va">sensitivity</span><span class="op">$</span><span class="va">results</span></span>
+<span><span class="va">results</span><span class="op">$</span><span class="va">meets_threshold</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">fatalities</span> <span class="op">&gt;=</span> <span class="fl">11</span></span>
+<span><span class="va">best</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">[</span><span class="va">results</span><span class="op">$</span><span class="va">.scenario</span> <span class="op">==</span> <span class="st">"best"</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>  <span class="va">best</span><span class="op">$</span><span class="va">meets_threshold</span><span class="op">[</span><span class="va">best</span><span class="op">$</span><span class="va">.where_precision</span> <span class="op">==</span> <span class="st">"all"</span> <span class="op">&amp;</span> <span class="va">best</span><span class="op">$</span><span class="va">.date_precision</span> <span class="op">==</span> <span class="st">"all"</span><span class="op">]</span>,</span>
+<span>  <span class="op">!</span><span class="va">best</span><span class="op">$</span><span class="va">meets_threshold</span><span class="op">[</span><span class="va">best</span><span class="op">$</span><span class="va">.where_precision</span> <span class="op">==</span> <span class="st">"precise"</span> <span class="op">&amp;</span></span>
+<span>                         <span class="va">best</span><span class="op">$</span><span class="va">.date_precision</span> <span class="op">==</span> <span class="st">"precise"</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">results</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">".scenario"</span>, <span class="st">".where_precision"</span>, <span class="st">".date_precision"</span>,</span>
+<span>          <span class="st">"fatalities"</span>, <span class="st">"meets_threshold"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 5</span></span></span>
+<span><span class="co">#&gt;    .scenario .where_precision .date_precision fatalities meets_threshold</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> low       all              all                      8 FALSE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> low       all              precise                  7 FALSE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> low       precise          all                      7 FALSE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> low       precise          precise                  7 FALSE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> best      all              all                     13 TRUE           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> best      all              precise                 10 FALSE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> best      precise          all                     10 FALSE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> best      precise          precise                 10 FALSE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> high      all              all                     18 TRUE           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> high      all              precise                 12 TRUE           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> high      precise          all                     12 TRUE           </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> high      precise          precise                 12 TRUE</span></span></code></pre></div>
+<p>Eleven fatalities is an illustrative decision threshold, not a UCDP
+definition. The all-events best estimate meets it; applying both
+precision filters drops the best estimate below it. The conclusion
+depends on the analytical rule.</p>
 <p>Compare the fatality result with the best estimate within each
 precision rule:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">

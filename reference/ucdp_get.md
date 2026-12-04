@@ -73,8 +73,9 @@ ucdp_get(
 
 - keep_file:
 
-  Keep the downloaded file? The default stores it in a temporary
-  directory and removes it after import.
+  Keep the downloaded file in `dest_dir`? The default downloads into a
+  private temporary directory and leaves `dest_dir` untouched.
+  `overwrite` controls replacement when retaining the file.
 
 ## Value
 

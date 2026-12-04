@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Precision and retrospective revisions</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.2/vignettes/uncertainty-and-revisions.Rmd" class="external-link"><code>vignettes/uncertainty-and-revisions.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/uncertainty-and-revisions.Rmd" class="external-link"><code>vignettes/uncertainty-and-revisions.Rmd</code></a></small>
       <div class="d-none name"><code>uncertainty-and-revisions.Rmd</code></div>
     </div>
 
@@ -159,10 +159,10 @@ downloading data.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  id <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">5</span>,</span>
-<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2021</span>, <span class="fl">2021</span>, <span class="fl">2021</span><span class="op">)</span>,</span>
-<span>  best <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">3</span>, <span class="fl">12</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  where_prec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  id <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">6</span>,</span>
+<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2021</span>, <span class="fl">2021</span>, <span class="fl">2021</span>, <span class="fl">2022</span><span class="op">)</span>,</span>
+<span>  best <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">3</span>, <span class="fl">12</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  where_prec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">6</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  version <span class="op">=</span> <span class="st">"25.1"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -179,7 +179,7 @@ downloading data.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
 <span><span class="co">#&gt;   old_rows new_rows matched added removed modified unchanged</span></span>
 <span><span class="co">#&gt;      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>        4        4       3     1       1        1         2</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>        4        5       3     2       1        1         2</span></span>
 <span><span class="va">comparison</span><span class="op">$</span><span class="va">variables</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 2</span></span></span>
 <span><span class="co">#&gt;   variable   n_changed</span></span>
@@ -188,10 +188,11 @@ downloading data.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> where_prec         1</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> year               0</span></span>
 <span><span class="va">comparison</span><span class="op">$</span><span class="va">added</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 5</span></span></span>
 <span><span class="co">#&gt;      id  year  best where_prec version</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     5  <span style="text-decoration: underline;">2</span>021     1          1 25.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     5  <span style="text-decoration: underline;">2</span>021     1          1 25.1   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     6  <span style="text-decoration: underline;">2</span>022     2          1 25.1</span></span>
 <span><span class="va">comparison</span><span class="op">$</span><span class="va">removed</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
 <span><span class="co">#&gt;      id  year  best where_prec version</span></span>
@@ -201,7 +202,22 @@ downloading data.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 2</span></span></span>
 <span><span class="co">#&gt;      id changed_columns </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     3 best, where_prec</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     3 best, where_prec</span></span>
+<span></span>
+<span><span class="va">added</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">added</span></span>
+<span><span class="va">added</span><span class="op">$</span><span class="va">in_shared_year</span> <span class="op">&lt;-</span> <span class="va">added</span><span class="op">$</span><span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">year</span>, <span class="va">new</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
+<span><span class="va">added</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"year"</span>, <span class="st">"in_shared_year"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 3</span></span></span>
+<span><span class="co">#&gt;      id  year in_shared_year</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     5  <span style="text-decoration: underline;">2</span>021 TRUE          </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     6  <span style="text-decoration: underline;">2</span>022 FALSE</span></span></code></pre></div>
+<p>Event 5 is an addition in a year both releases cover; event 6 is an
+addition in the newly covered year. Only the former is evidence of
+retrospective revision. For real data, use the documented coverage
+windows: the absence of events in one year of a filtered extract does
+not establish a coverage gap. Also verify that the chosen ID is stable
+across releases, not just unique.</p>
 <p>Cell-level output is useful when the direction and magnitude of
 individual changes matter.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">

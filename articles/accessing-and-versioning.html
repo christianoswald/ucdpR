@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Accessing and versioning UCDP data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.2/vignettes/accessing-and-versioning.Rmd" class="external-link"><code>vignettes/accessing-and-versioning.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/accessing-and-versioning.Rmd" class="external-link"><code>vignettes/accessing-and-versioning.Rmd</code></a></small>
       <div class="d-none name"><code>accessing-and-versioning.Rmd</code></div>
     </div>
 
@@ -157,17 +157,19 @@ a later UCDP update from silently changing an analysis.</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>           </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ged     25.1              25.1            FALSE</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ged_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_download.html">ucdp_download</a></span><span class="op">(</span></span>
-<span>  <span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span>, dest_dir <span class="op">=</span> <span class="st">"data-raw"</span></span>
+<code class="sourceCode R"><span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span></span>
+<span>  <span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span>,</span>
+<span>  dest_dir <span class="op">=</span> <span class="st">"data-raw"</span>, keep_file <span class="op">=</span> <span class="cn">TRUE</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span><span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ged_path</span>, <span class="st">"md5"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ged</span>, <span class="st">"ucdp_source"</span><span class="op">)</span></span></code></pre></div>
-<p>Use <code><a href="../reference/ucdp_download.html">ucdp_download()</a></code> when the original file should remain
-in the project. Use <code><a href="../reference/ucdp_get.html">ucdp_get()</a></code> when the immediate goal is
-an imported R object. Historical monthly Candidate releases can be
-pinned in the same way, for example with
+<span><span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">ged</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"version"</span>, <span class="st">"file_name"</span>, <span class="st">"md5"</span>, <span class="st">"source_url"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<p>Use <code><a href="../reference/ucdp_download.html">ucdp_download()</a></code> when you only need the original
+file. Use <code>ucdp_get(keep_file = TRUE)</code> to retain it and
+import it in one step. Without <code>keep_file = TRUE</code>, the
+download is staged privately and does not touch <code>dest_dir</code>.
+An update indicator of <code>NA</code> means that the release
+identifiers cannot be ordered reliably. Historical monthly Candidate
+releases can be pinned in the same way, for example with
 <code>version = "25.0.12"</code>.</p>
 </div>
 <div class="section level2">
@@ -185,8 +187,11 @@ then make the intended level visible in the analysis script.</p>
 <p>The data version and UCDP’s requested dataset citation should both be
 recorded.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ucdp_cite.html">ucdp_cite</a></span><span class="op">(</span><span class="st">"ged"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ucdp_cite.html">ucdp_cite</a></span><span class="op">(</span><span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ucdp_codebook.html">ucdp_codebook</a></span><span class="op">(</span><span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, dest_dir <span class="op">=</span> <span class="st">"documentation"</span><span class="op">)</span></span></code></pre></div>
+<p>The version annotates current citation guidance. It does not retrieve
+a historical citation; use the matching codebook to verify that
+release’s guidance.</p>
 <p>Catalog discovery is dynamic, but analytical inputs should be static.
 A useful project therefore combines live discovery with an exact
 version, a retained file or checksum, and the corresponding

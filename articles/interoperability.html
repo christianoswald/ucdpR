@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Interoperability with priogrid and peacesciencer</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.2/vignettes/interoperability.Rmd" class="external-link"><code>vignettes/interoperability.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/interoperability.Rmd" class="external-link"><code>vignettes/interoperability.Rmd</code></a></small>
       <div class="d-none name"><code>interoperability.Rmd</code></div>
     </div>
 
@@ -99,24 +99,48 @@ frozen crosswalk can be supplied for an offline replication.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">frozen_codes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2020</span>, <span class="fl">2021</span><span class="op">)</span>,</span>
-<span>  gwcode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">20</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  ccode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">20</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2021</span><span class="op">)</span>,</span>
+<span>  gwcode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  ccode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">900</span>, <span class="fl">901</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/ucdp_country_crosswalk.html">ucdp_country_crosswalk</a></span><span class="op">(</span></span>
+<span><span class="va">mapped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_country_crosswalk.html">ucdp_country_crosswalk</a></span><span class="op">(</span></span>
 <span>  <span class="va">country_year</span>,</span>
 <span>  from <span class="op">=</span> <span class="st">"gw"</span>,</span>
 <span>  code <span class="op">=</span> <span class="st">"country_id"</span>,</span>
 <span>  crosswalk <span class="op">=</span> <span class="va">frozen_codes</span></span>
 <span><span class="op">)</span></span>
+<span><span class="va">mapped</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
 <span><span class="co">#&gt;   country_id  year n_events ccode</span></span>
 <span><span class="co">#&gt;        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>          2  <span style="text-decoration: underline;">2</span>020        3     2</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>         20  <span style="text-decoration: underline;">2</span>020        1    20</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>          2  <span style="text-decoration: underline;">2</span>021        4     2</span></span></code></pre></div>
-<p>Choose <code>unmatched = "warn"</code> or <code>"error"</code> during
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>          2  <span style="text-decoration: underline;">2</span>020        3   900</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>         20  <span style="text-decoration: underline;">2</span>020        1    <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>          2  <span style="text-decoration: underline;">2</span>021        4   901</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">mapped</span>, <span class="st">"ucdp_crosswalk"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $from</span></span>
+<span><span class="co">#&gt; [1] "gw"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $to</span></span>
+<span><span class="co">#&gt; [1] "cow"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $code</span></span>
+<span><span class="co">#&gt; [1] "country_id"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $year</span></span>
+<span><span class="co">#&gt; [1] "year"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $matched</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $unmatched</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $source</span></span>
+<span><span class="co">#&gt; [1] "supplied"</span></span></code></pre></div>
+<p>The target codes are invented, not valid historical mappings: code 2
+maps to different values in the two years, and code 20 is unmatched.
+Choose <code>unmatched = "warn"</code> or <code>"error"</code> during
 quality control. The returned <code>ucdp_crosswalk</code> attribute
 records match counts and the mapping source.</p>
 </div>
@@ -126,9 +150,11 @@ records match counts and the mapping source.</p>
 <p><code><a href="../reference/ucdp_to_peacesciencer.html">ucdp_to_peacesciencer()</a></code> renames or converts identifiers
 and calls <code><a href="https://rdrr.io/pkg/peacesciencer/man/declare_attributes.html" class="external-link">peacesciencer::declare_attributes()</a></code>. Input must
 already be unique at the requested unit. For event data, aggregate
-first:</p>
+first. The toy table above is already at the state-year level:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">state_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_aggregate.html">ucdp_aggregate</a></span><span class="op">(</span><span class="va">ged</span>, unit <span class="op">=</span> <span class="st">"country-year"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># Run the offline setup above first. These input GW codes, unlike the</span></span>
+<span><span class="co"># invented target codes in the toy crosswalk, are used as supplied.</span></span>
+<span><span class="va">state_year</span> <span class="op">&lt;-</span> <span class="va">country_year</span></span>
 <span></span>
 <span><span class="va">ps_state_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_to_peacesciencer.html">ucdp_to_peacesciencer</a></span><span class="op">(</span></span>
 <span>  <span class="va">state_year</span>,</span>
@@ -151,10 +177,13 @@ become <code>gwcode1</code>/<code>gwcode2</code> or
 <p>Install the released <code>priogrid</code> package according to its
 website. It is not a hard dependency of <code>ucdpR</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">renv</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span><span class="st">"prio-data/priogrid"</span><span class="op">)</span></span>
-<span></span>
+<code class="sourceCode R"><span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span><span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_filter_precision.html">ucdp_filter_precision</a></span><span class="op">(</span><span class="va">ged</span>, where_prec <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">ged_pg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_to_priogrid.html">ucdp_to_priogrid</a></span><span class="op">(</span><span class="va">ged</span><span class="op">)</span></span>
-<span><span class="va">grid_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_aggregate.html">ucdp_aggregate</a></span><span class="op">(</span><span class="va">ged_pg</span>, unit <span class="op">=</span> <span class="st">"grid-year"</span>, id <span class="op">=</span> <span class="st">"pgid"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ged_pg</span>, <span class="st">"ucdp_priogrid"</span><span class="op">)</span></span>
+<span><span class="va">grid_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_aggregate.html">ucdp_aggregate</a></span><span class="op">(</span></span>
+<span>  <span class="va">ged_pg</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ged_pg</span><span class="op">$</span><span class="va">pgid</span><span class="op">)</span>, <span class="op">]</span>, unit <span class="op">=</span> <span class="st">"grid-year"</span>, id <span class="op">=</span> <span class="st">"pgid"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p>By default, <code><a href="../reference/ucdp_to_priogrid.html">ucdp_to_priogrid()</a></code> extracts identifiers from
 <code>priogrid::prio_blank_grid()</code>, respecting its current
 configuration. For a frozen analysis, save that one-layer
@@ -163,10 +192,10 @@ makes the analysis independent of later changes to package defaults.</p>
 <p>Coordinates outside the grid or missing coordinates produce
 <code>NA</code> by default. Use <code>missing = "drop"</code> or
 <code>"error"</code> to make a different policy explicit.</p>
-<p>The bridge returns the conventional <code>pgid</code> column rather
-than a private class. That keeps it directly usable with
-<code>priogrid</code> tables today and leaves a stable interface for the
-planned <code>priogridR</code> package later.</p>
+<p>The bridge returns a conventional <code>pgid</code> column rather
+than a private class. Before joining to a <code>priogrid</code> or
+<code>priogridR</code> table, verify that both sides use the same grid
+definition, resolution and cell identifiers.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -13,7 +13,8 @@ The usual live-data workflow is deliberately short:
 
 library(ucdpR)
 
-ucdp_search("georeferenced|candidate")
+ucdp_versions("ged", format = "csv")
+# Choose the version required by the study; this example pins 25.1.
 ged <- ucdp_get("ged", version = "25.1", format = "csv")
 ucdp_metadata(ged)
 ucdp_validate(ged)

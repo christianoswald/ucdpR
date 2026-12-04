@@ -1,5 +1,22 @@
 # Changelog
 
+## ucdpR 0.8.3
+
+- Temporary imports in
+  [`ucdp_get()`](https://christianoswald.github.io/ucdpR/reference/ucdp_get.md)
+  leave the user-supplied destination untouched. Use `keep_file = TRUE`
+  to retain the downloaded archive there.
+- Update checks now compare dotted numeric versions component by
+  component and return `NA` when the version ordering is indeterminate.
+- Fixed one-draw list output from
+  [`ucdp_sample_fatalities()`](https://christianoswald.github.io/ucdpR/reference/ucdp_sample_fatalities.md)
+  for multiple observations.
+- Fatality validation checks recognized estimate columns, parses factors
+  by their labels, and flags non-finite estimates without rejecting
+  legitimate non-monotonic GED triplets by default.
+- Revised all seven vignettes to show practical research decisions and
+  distinguish offline examples from live or optional-package workflows.
+
 ## ucdpR 0.8.2
 
 - Restored

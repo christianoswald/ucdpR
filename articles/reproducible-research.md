@@ -176,15 +176,16 @@ panel <- ucdp_panel(
   start = 2019,
   end = 2023,
   coverage = c(2020, 2022),
+  universe = 1:3,
   fill = "zero"
 )
 panel[c(
   "conflict_id", "year", "n_events", ".ucdp_observed",
   ".ucdp_in_coverage", ".ucdp_fill"
 )]
-#> # A tibble: 10 × 6
+#> # A tibble: 15 × 6
 #>    conflict_id  year n_events .ucdp_observed .ucdp_in_coverage .ucdp_fill      
-#>          <dbl> <int>    <int> <lgl>          <lgl>             <chr>           
+#>          <int> <int>    <int> <lgl>          <lgl>             <chr>           
 #>  1           1  2019       NA FALSE          FALSE             outside_coverage
 #>  2           1  2020        1 TRUE           TRUE              observed        
 #>  3           1  2021        0 FALSE          TRUE              zero_filled     
@@ -195,6 +196,11 @@ panel[c(
 #>  8           2  2021        1 TRUE           TRUE              observed        
 #>  9           2  2022        0 FALSE          TRUE              zero_filled     
 #> 10           2  2023       NA FALSE          FALSE             outside_coverage
+#> 11           3  2019       NA FALSE          FALSE             outside_coverage
+#> 12           3  2020        0 FALSE          TRUE              zero_filled     
+#> 13           3  2021        0 FALSE          TRUE              zero_filled     
+#> 14           3  2022        0 FALSE          TRUE              zero_filled     
+#> 15           3  2023       NA FALSE          FALSE             outside_coverage
 ```
 
 Rows introduced to complete the panel remain identifiable. A zero-filled
@@ -206,26 +212,38 @@ into structural zeroes. These rows have `.ucdp_in_coverage = FALSE`,
 global, as above, or entity-specific. Use `fill = "missing"` when
 unobserved combinations inside coverage should remain missing, and
 supply `universe` when the panel must include entities that never appear
-in the event data.
+in the event data. Here, conflict 3 is included only because it is in
+the declared universe. In an applied study that universe should come
+from the research design or a separate roster, not from an arbitrary
+sequence of IDs.
 
 ## Retain provenance with live data
 
 ``` r
 
-prio <- ucdp_get("prio", version = "25.1", format = "csv")
-ucdp_metadata(prio)
+dir.create("provenance", showWarnings = FALSE)
+prio <- ucdp_get(
+  "prio", version = "25.1", format = "csv",
+  dest_dir = "data-raw", keep_file = TRUE, overwrite = FALSE
+)
+utils::write.csv(ucdp_metadata(prio), "provenance/prio-25.1.csv",
+                 row.names = FALSE)
 ucdp_schema(prio)
-ucdp_validate(prio)
+validation <- ucdp_validate(prio, key = c("conflict_id", "year"))
+validation$summary
+stopifnot(validation$valid)
 ```
 
 The pinned version is an illustrative frozen release. A new project
 should select and record the exact release required by its research
 design rather than treating an example version as the current default.
 
-If the original source file should remain alongside the analysis, use
-[`ucdp_download()`](https://christianoswald.github.io/ucdpR/reference/ucdp_download.md)
-and store it in a project directory rather than relying on a temporary
-import.
+This first-run example stores the original archive alongside a metadata
+record. Archive and metadata together let you verify the checksum later.
+On a rerun, use the saved analytical input or the archived file rather
+than overwriting the original download. The conflict panel above uses
+synthetic events; the live PRIO data here are already at conflict-year
+level.
 
 ## Keep documentation with the release
 
@@ -241,7 +259,7 @@ ucdp_codebook(
 ucdp_version_history(
   "prio", version = "25.1", dest_dir = "documentation"
 )
-ucdp_cite("prio")
+ucdp_cite("prio", version = "25.1") # Current guidance, annotated with the release used
 ```
 
 Exact historical documentation is returned only when UCDP explicitly

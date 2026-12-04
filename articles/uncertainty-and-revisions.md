@@ -96,10 +96,10 @@ old <- data.frame(
 )
 
 new <- data.frame(
-  id = 2:5,
-  year = c(2020, 2021, 2021, 2021),
-  best = c(8, 3, 12, 1),
-  where_prec = c(2, 2, 6, 1),
+  id = 2:6,
+  year = c(2020, 2021, 2021, 2021, 2022),
+  best = c(8, 3, 12, 1, 2),
+  where_prec = c(2, 2, 6, 1, 1),
   version = "25.1"
 )
 
@@ -116,7 +116,7 @@ comparison$overview
 #> # A tibble: 1 × 7
 #>   old_rows new_rows matched added removed modified unchanged
 #>      <int>    <int>   <int> <int>   <int>    <int>     <int>
-#> 1        4        4       3     1       1        1         2
+#> 1        4        5       3     2       1        1         2
 comparison$variables
 #> # A tibble: 3 × 2
 #>   variable   n_changed
@@ -125,10 +125,11 @@ comparison$variables
 #> 2 where_prec         1
 #> 3 year               0
 comparison$added
-#> # A tibble: 1 × 5
+#> # A tibble: 2 × 5
 #>      id  year  best where_prec version
 #>   <int> <dbl> <dbl>      <dbl> <chr>  
-#> 1     5  2021     1          1 25.1
+#> 1     5  2021     1          1 25.1   
+#> 2     6  2022     2          1 25.1
 comparison$removed
 #> # A tibble: 1 × 5
 #>      id  year  best where_prec version
@@ -139,7 +140,23 @@ comparison$modified
 #>      id changed_columns 
 #>   <int> <chr>           
 #> 1     3 best, where_prec
+
+added <- comparison$added
+added$in_shared_year <- added$year %in% intersect(old$year, new$year)
+added[c("id", "year", "in_shared_year")]
+#> # A tibble: 2 × 3
+#>      id  year in_shared_year
+#>   <int> <dbl> <lgl>         
+#> 1     5  2021 TRUE          
+#> 2     6  2022 FALSE
 ```
+
+Event 5 is an addition in a year both releases cover; event 6 is an
+addition in the newly covered year. Only the former is evidence of
+retrospective revision. For real data, use the documented coverage
+windows: the absence of events in one year of a filtered extract does
+not establish a coverage gap. Also verify that the chosen ID is stable
+across releases, not just unique.
 
 Cell-level output is useful when the direction and magnitude of
 individual changes matter.

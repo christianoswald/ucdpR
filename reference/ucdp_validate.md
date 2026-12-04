@@ -3,7 +3,9 @@
 `ucdp_validate()` performs transparent structural and range checks
 commonly relevant to UCDP data. It does not alter the input and does not
 claim that a flagged value is necessarily a coding error; warnings
-identify records that merit inspection.
+identify records that merit inspection. Fatality checks use recognized
+estimate columns, not free-text scenario labels, and allow non-monotonic
+triplets as warnings.
 
 ## Usage
 

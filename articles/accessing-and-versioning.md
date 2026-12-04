@@ -97,22 +97,22 @@ ucdp_update_available("ged", version = "25.1", catalog = catalog)
 
 ``` r
 
-ged_path <- ucdp_download(
-  "ged", version = "25.1", format = "csv", dest_dir = "data-raw"
+ged <- ucdp_get(
+  "ged", version = "25.1", format = "csv",
+  dest_dir = "data-raw", keep_file = TRUE, overwrite = FALSE
 )
 
-ged <- ucdp_get("ged", version = "25.1", format = "csv")
-attr(ged_path, "md5")
-attr(ged, "ucdp_source")
+ucdp_metadata(ged)[c("version", "file_name", "md5", "source_url")]
 ```
 
 Use
 [`ucdp_download()`](https://christianoswald.github.io/ucdpR/reference/ucdp_download.md)
-when the original file should remain in the project. Use
-[`ucdp_get()`](https://christianoswald.github.io/ucdpR/reference/ucdp_get.md)
-when the immediate goal is an imported R object. Historical monthly
-Candidate releases can be pinned in the same way, for example with
-`version = "25.0.12"`.
+when you only need the original file. Use `ucdp_get(keep_file = TRUE)`
+to retain it and import it in one step. Without `keep_file = TRUE`, the
+download is staged privately and does not touch `dest_dir`. An update
+indicator of `NA` means that the release identifiers cannot be ordered
+reliably. Historical monthly Candidate releases can be pinned in the
+same way, for example with `version = "25.0.12"`.
 
 ## Resolve variants explicitly
 
@@ -132,9 +132,13 @@ recorded.
 
 ``` r
 
-ucdp_cite("ged")
+ucdp_cite("ged", version = "25.1")
 ucdp_codebook("ged", version = "25.1", dest_dir = "documentation")
 ```
+
+The version annotates current citation guidance. It does not retrieve a
+historical citation; use the matching codebook to verify that release’s
+guidance.
 
 Catalog discovery is dynamic, but analytical inputs should be static. A
 useful project therefore combines live discovery with an exact version,

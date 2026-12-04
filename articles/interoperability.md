@@ -25,25 +25,49 @@ country_year <- data.frame(
 )
 
 frozen_codes <- data.frame(
-  year = c(2020, 2020, 2021),
-  gwcode = c(2, 20, 2),
-  ccode = c(2, 20, 2)
+  year = c(2020, 2021),
+  gwcode = c(2, 2),
+  ccode = c(900, 901)
 )
 
-ucdp_country_crosswalk(
+mapped <- ucdp_country_crosswalk(
   country_year,
   from = "gw",
   code = "country_id",
   crosswalk = frozen_codes
 )
+mapped
 #> # A tibble: 3 × 4
 #>   country_id  year n_events ccode
 #>        <dbl> <dbl>    <dbl> <int>
-#> 1          2  2020        3     2
-#> 2         20  2020        1    20
-#> 3          2  2021        4     2
+#> 1          2  2020        3   900
+#> 2         20  2020        1    NA
+#> 3          2  2021        4   901
+attr(mapped, "ucdp_crosswalk")
+#> $from
+#> [1] "gw"
+#> 
+#> $to
+#> [1] "cow"
+#> 
+#> $code
+#> [1] "country_id"
+#> 
+#> $year
+#> [1] "year"
+#> 
+#> $matched
+#> [1] 2
+#> 
+#> $unmatched
+#> [1] 1
+#> 
+#> $source
+#> [1] "supplied"
 ```
 
+The target codes are invented, not valid historical mappings: code 2
+maps to different values in the two years, and code 20 is unmatched.
 Choose `unmatched = "warn"` or `"error"` during quality control. The
 returned `ucdp_crosswalk` attribute records match counts and the mapping
 source.
@@ -54,11 +78,13 @@ source.
 renames or converts identifiers and calls
 [`peacesciencer::declare_attributes()`](https://rdrr.io/pkg/peacesciencer/man/declare_attributes.html).
 Input must already be unique at the requested unit. For event data,
-aggregate first:
+aggregate first. The toy table above is already at the state-year level:
 
 ``` r
 
-state_year <- ucdp_aggregate(ged, unit = "country-year")
+# Run the offline setup above first. These input GW codes, unlike the
+# invented target codes in the toy crosswalk, are used as supplied.
+state_year <- country_year
 
 ps_state_year <- ucdp_to_peacesciencer(
   state_year,
@@ -83,10 +109,13 @@ not a hard dependency of `ucdpR`.
 
 ``` r
 
-renv::install("prio-data/priogrid")
-
+ged <- ucdp_get("ged", version = "25.1", format = "csv")
+ged <- ucdp_filter_precision(ged, where_prec = 1:2)
 ged_pg <- ucdp_to_priogrid(ged)
-grid_year <- ucdp_aggregate(ged_pg, unit = "grid-year", id = "pgid")
+attr(ged_pg, "ucdp_priogrid")
+grid_year <- ucdp_aggregate(
+  ged_pg[!is.na(ged_pg$pgid), ], unit = "grid-year", id = "pgid"
+)
 ```
 
 By default,
@@ -100,6 +129,7 @@ Coordinates outside the grid or missing coordinates produce `NA` by
 default. Use `missing = "drop"` or `"error"` to make a different policy
 explicit.
 
-The bridge returns the conventional `pgid` column rather than a private
-class. That keeps it directly usable with `priogrid` tables today and
-leaves a stable interface for the planned `priogridR` package later.
+The bridge returns a conventional `pgid` column rather than a private
+class. Before joining to a `priogrid` or `priogridR` table, verify that
+both sides use the same grid definition, resolution and cell
+identifiers.
