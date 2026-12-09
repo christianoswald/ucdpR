@@ -211,6 +211,9 @@ ucdp_aggregate <- function(data, unit, id = NULL, date = NULL, by = NULL,
 #'   present in the aggregated input; `.ucdp_in_coverage` records declared
 #'   observational coverage; and `.ucdp_fill` is `"observed"`,
 #'   `"zero_filled"`, `"missing"`, or `"outside_coverage"`.
+#'   The `ucdp_panel` attribute records `excluded_observed_groups`, the
+#'   number of observed aggregate rows outside the requested universe or
+#'   time window. This does not count raw observations dropped by aggregation.
 #' @export
 #' @examples
 #' events <- data.frame(
@@ -292,6 +295,7 @@ ucdp_panel <- function(data, unit = NULL, id = NULL, date = NULL, by = NULL,
   target_key <- composite_key(skeleton, keys)
   matched <- match(target_key, source_key)
   observed <- !is.na(matched)
+  excluded_observed_groups <- sum(!source_key %in% target_key)
   if (any(observed & !in_coverage)) {
     cli::cli_abort(c(
       "Observed panel rows fall outside the declared {.arg coverage}.",
@@ -328,6 +332,7 @@ ucdp_panel <- function(data, unit = NULL, id = NULL, date = NULL, by = NULL,
   attr(out, "ucdp_panel") <- list(
     fill = fill, start = start, end = end,
     universe_rows = nrow(entities),
+    excluded_observed_groups = excluded_observed_groups,
     coverage = coverage_result$specification
   )
   out
@@ -772,7 +777,7 @@ panel_universe <- function(data, entity, universe) {
     if (length(entity) != 1L) {
       cli::cli_abort("A vector {.arg universe} requires a one-column entity key.")
     }
-    out <- data.frame(universe, stringsAsFactors = FALSE)
+    out <- unique(data.frame(universe, stringsAsFactors = FALSE))
     names(out) <- entity
   }
   if (!nrow(out) || anyNA(out)) {

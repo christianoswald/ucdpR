@@ -689,7 +689,8 @@ sample_fatality_row <- function(n, low, best, high, distribution) {
   maximum <- max(low, best, high)
   if (minimum == maximum) return(rep(minimum, n))
   if (distribution == "uniform") {
-    return(sample.int(maximum - minimum + 1L, n, replace = TRUE) + minimum - 1L)
+    size <- as.double(maximum) - minimum + 1
+    return(as.integer(sample.int(size, n, replace = TRUE) - 1 + minimum))
   }
   probability <- stats::runif(n)
   split <- (best - minimum) / (maximum - minimum)

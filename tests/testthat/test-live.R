@@ -1,6 +1,5 @@
 test_that("live UCDP catalog remains discoverable", {
-  skip_on_cran()
-  skip_if_offline(host = "ucdp.uu.se")
+  skip_unless_live_ucdp()
   x <- ucdp_catalog(quiet = TRUE)
   expect_s3_class(x, "tbl_df")
   expect_gt(nrow(x), 10)
@@ -22,8 +21,7 @@ test_that("live UCDP catalog remains discoverable", {
 })
 
 test_that("live catalog exposes official codebooks", {
-  skip_on_cran()
-  skip_if_offline(host = "ucdp.uu.se")
+  skip_unless_live_ucdp()
   x <- ucdp_catalog(include_documentation = TRUE, quiet = TRUE)
   docs <- x[x$format == "documentation", , drop = FALSE]
   expect_gt(nrow(docs), 5)
@@ -32,8 +30,7 @@ test_that("live catalog exposes official codebooks", {
 })
 
 test_that("live replication catalog remains discoverable", {
-  skip_on_cran()
-  skip_if_offline(host = "ucdp.uu.se")
+  skip_unless_live_ucdp()
   x <- ucdp_replication_catalog(quiet = TRUE)
   expect_s3_class(x, "tbl_df")
   expect_gt(nrow(x), 50)
@@ -44,8 +41,7 @@ test_that("live replication catalog remains discoverable", {
 })
 
 test_that("live version histories remain discoverable", {
-  skip_on_cran()
-  skip_if_offline(host = "ucdp.uu.se")
+  skip_unless_live_ucdp()
   x <- ucdpR:::version_history_catalog(quiet = TRUE)
   expect_gt(nrow(x), 3)
   expect_true(any(grepl("Armed Conflict", x$dataset)))
@@ -53,11 +49,19 @@ test_that("live version histories remain discoverable", {
 })
 
 test_that("live citation guidance remains extractable", {
-  skip_on_cran()
-  skip_if_offline(host = "ucdp.uu.se")
+  skip_unless_live_ucdp()
   citation <- ucdp_cite("ged", version = "26.1", quiet = TRUE)
   expect_gt(length(citation), 1L)
   expect_equal(citation[[1L]], "Dataset version used: 26.1")
   expect_true(any(grepl("Please cite", citation, ignore.case = TRUE)))
 })
 
+test_that("a current dyadic BRD release can be downloaded and imported", {
+  skip_unless_live_ucdp()
+  skip_if_not_installed("readr")
+  catalog <- ucdp_catalog(quiet = TRUE)
+  out <- ucdp_get("brd", variant = "dyadic", format = "csv",
+                  catalog = catalog, quiet = TRUE)
+  expect_gt(nrow(out), 0L)
+  expect_true(nzchar(ucdp_metadata(out)$md5))
+})

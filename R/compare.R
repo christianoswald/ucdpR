@@ -15,7 +15,8 @@
 #'   all columns shared by the releases except key and ignored columns.
 #' @param ignore Columns to exclude from value comparisons. The release-level
 #'   `version` column is ignored by default because it necessarily differs.
-#' @param tolerance Relative tolerance for comparisons between numeric values.
+#' @param tolerance Finite non-negative relative tolerance for comparisons
+#'   between finite numeric values. Infinities are matched exactly.
 #' @param detail Return `"rows"` (the default), cell-level changes with
 #'   `"cells"`, or only summaries with `"summary"`.
 #' @param old_data,new_data Optional preloaded data frames. Supply both or
@@ -113,8 +114,8 @@ validate_comparison_inputs <- function(dataset, old_version, new_version,
     }
   }
   if (!is.numeric(tolerance) || length(tolerance) != 1L ||
-      is.na(tolerance) || tolerance < 0) {
-    cli::cli_abort("{.arg tolerance} must be one non-negative number.")
+      !is.finite(tolerance) || tolerance < 0) {
+    cli::cli_abort("{.arg tolerance} must be one finite non-negative number.")
   }
   if (xor(is.null(old_data), is.null(new_data))) {
     cli::cli_abort("Supply both {.arg old_data} and {.arg new_data}, or neither.")
@@ -259,9 +260,16 @@ values_equal <- function(x, y, tolerance) {
   if (is.numeric(x) && is.numeric(y)) {
     exactly_equal <- x[comparable] == y[comparable]
     exactly_equal[is.na(exactly_equal)] <- FALSE
-    difference <- abs(x[comparable] - y[comparable])
+    difference <- abs(as.double(x[comparable]) - as.double(y[comparable]))
     scale <- pmax(1, abs(x[comparable]), abs(y[comparable]))
-    within_tolerance <- difference <= tolerance * scale
+    ratio <- difference / scale
+    overflow <- is.infinite(difference) & is.finite(scale)
+    if (any(overflow)) {
+      ratio[overflow] <- abs(x[comparable][overflow] / scale[overflow] -
+                               y[comparable][overflow] / scale[overflow])
+    }
+    within_tolerance <- is.finite(x[comparable]) &
+      is.finite(y[comparable]) & ratio <= tolerance
     within_tolerance[is.na(within_tolerance)] <- FALSE
     equal[comparable] <- exactly_equal | within_tolerance
   } else {

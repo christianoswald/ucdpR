@@ -25,12 +25,7 @@ download_to_destination <- function(request, destination, overwrite,
   if (!dir.exists(directory)) {
     cli::cli_abort("Could not create destination directory: {.path {directory}}.")
   }
-  if (file.exists(destination) && !overwrite) {
-    cli::cli_abort(c(
-      "File already exists: {.path {destination}}",
-      "i" = "Set {.arg overwrite = TRUE} to replace it."
-    ))
-  }
+  check_download_destination(destination, overwrite)
 
   temporary <- tempfile(
     pattern = paste0(".", basename(destination), "-"),
@@ -39,7 +34,7 @@ download_to_destination <- function(request, destination, overwrite,
   )
   on.exit(if (file.exists(temporary)) unlink(temporary), add = TRUE)
   tryCatch(
-    httr2::req_perform(request, path = temporary),
+    transfer_download(request, temporary),
     error = function(e) {
       cli::cli_abort(c(error_message, "i" = conditionMessage(e)), parent = e)
     }
@@ -49,30 +44,56 @@ download_to_destination <- function(request, destination, overwrite,
     cli::cli_abort(empty_message)
   }
 
+  # Recheck after the transfer in case the destination changed meanwhile.
+  check_download_destination(destination, overwrite)
   backup <- NULL
   if (file.exists(destination)) {
     backup <- tempfile(
       pattern = paste0(".", basename(destination), "-backup-"),
       tmpdir = directory
     )
-    if (!file.rename(destination, backup)) {
+    if (!move_download_file(destination, backup)) {
       cli::cli_abort(
         "Could not prepare the existing file for replacement: {.path {destination}}."
       )
     }
     on.exit({
       if (!is.null(backup) && file.exists(backup) && !file.exists(destination)) {
-        file.rename(backup, destination)
+        move_download_file(backup, destination)
       }
     }, add = TRUE)
   }
 
-  if (!file.rename(temporary, destination)) {
-    if (!is.null(backup) && file.exists(backup)) file.rename(backup, destination)
+  if (!move_download_file(temporary, destination)) {
+    if (!is.null(backup) && !file.exists(destination) &&
+        !move_download_file(backup, destination)) {
+      cli::cli_abort(c(
+        "Could not move the completed download to {.path {destination}}.",
+        "i" = "The original file is backed up at {.path {backup}}."
+      ))
+    }
     cli::cli_abort("Could not move the completed download to {.path {destination}}.")
   }
   if (!is.null(backup) && file.exists(backup)) unlink(backup)
   normalizePath(destination, winslash = "/", mustWork = TRUE)
+}
+
+move_download_file <- function(from, to) file.rename(from, to)
+
+transfer_download <- function(request, path) httr2::req_perform(request, path = path)
+
+check_download_destination <- function(destination, overwrite) {
+  if (!file.exists(destination)) return(invisible(NULL))
+  if (dir.exists(destination)) {
+    cli::cli_abort("Download destination is not a regular file: {.path {destination}}.")
+  }
+  if (!overwrite) {
+    cli::cli_abort(c(
+      "File already exists: {.path {destination}}",
+      "i" = "Set {.arg overwrite = TRUE} to replace it."
+    ))
+  }
+  invisible(NULL)
 }
 
 strict_integer_parse <- function(x) {

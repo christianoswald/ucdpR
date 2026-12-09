@@ -28,7 +28,7 @@ test_that("dataset download failures are informative and leave no file", {
 test_that("failed overwrite downloads preserve the existing file", {
   skip_if_not_installed("httptest2")
   destination <- withr::local_tempdir()
-  path <- file.path(destination, "ged261.csv")
+  path <- file.path(destination, "ged261-csv.zip")
   writeLines("original contents", path)
 
   httptest2::without_internet({
@@ -45,8 +45,41 @@ test_that("failed overwrite downloads preserve the existing file", {
   expect_equal(readLines(path), "original contents")
   expect_equal(
     list.files(destination, all.files = TRUE, no.. = TRUE),
-    "ged261.csv"
+    "ged261-csv.zip"
   )
+})
+
+test_that("a directory is rejected and a failed final move restores the old file", {
+  skip_if_not("local_mocked_bindings" %in% getNamespaceExports("testthat"))
+  dest <- withr::local_tempdir()
+  path <- file.path(dest, "ged261-csv.zip")
+  dir.create(path)
+  transferred <- FALSE
+  local_mocked_bindings(
+    transfer_download = function(request, path) {
+      transferred <<- TRUE
+      writeLines("replacement", path)
+    },
+    move_download_file = function(from, to) {
+      if (endsWith(from, ".download")) return(FALSE)
+      file.rename(from, to)
+    },
+    .package = "ucdpR"
+  )
+  download <- function() ucdp_download(
+    "ged", version = "26.1", catalog = fixture_catalog(),
+    dest_dir = dest, overwrite = TRUE, quiet = TRUE
+  )
+  expect_error(download(), "not a regular file")
+  expect_false(transferred)
+  expect_true(dir.exists(path))
+  unlink(path, recursive = TRUE)
+  writeLines("original", path)
+  expect_error(download(), "Could not move")
+  expect_true(transferred)
+  expect_identical(readLines(path), "original")
+  expect_identical(list.files(dest, all.files = TRUE, no.. = TRUE),
+                   "ged261-csv.zip")
 })
 
 test_that("codebook download failures are informative and leave no file", {

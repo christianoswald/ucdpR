@@ -26,7 +26,9 @@ ucdp_versions("ged", format = "csv")
 # Choose the version required by the study; this example pins 25.1.
 ged <- ucdp_get("ged", version = "25.1", format = "csv")
 ucdp_metadata(ged)
-ucdp_validate(ged)
+validation <- ucdp_validate(ged)
+validation$summary
+head(validation$issues)
 ```
 
 Specifying a version makes the analytical input explicit. Objects returned by
@@ -34,6 +36,10 @@ Specifying a version makes the analytical input explicit. Objects returned by
 retrieval time, and package version in their `ucdp_source` attribute.
 Version `25.1` is used here as an illustrative frozen release, not as an
 assumption about which release is currently newest.
+
+Inspect flagged records before deciding what to exclude. A warning can be
+consistent with UCDP coding conventions, such as a non-monotonic GED
+fatality triplet; don't automatically drop those records.
 
 Most analytical helpers also work with ordinary data frames. This makes it
 possible to inspect a prepared subset without another download:

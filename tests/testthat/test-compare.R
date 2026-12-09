@@ -79,3 +79,12 @@ test_that("both preloaded releases are required", {
   )
 })
 
+test_that("release comparison never applies tolerance to infinities", {
+  old <- data.frame(id = 1:6, value = c(1, Inf, Inf, Inf, NA, NA))
+  new <- data.frame(id = 1:6, value = c(Inf, 1, -Inf, Inf, NA, 1))
+  compare <- function(tolerance = 1e-8) ucdp_compare_versions(
+    "ged", "1", "2", old_data = old, new_data = new, tolerance = tolerance
+  )
+  expect_equal(compare()$modified$id, c(1, 2, 3, 6))
+  expect_error(compare(Inf), "finite non-negative")
+})

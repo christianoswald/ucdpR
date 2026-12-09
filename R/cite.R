@@ -61,15 +61,51 @@ extract_ucdp_citation <- function(page, dataset) {
   end <- if (is.na(next_heading)) length(nodes) else next_heading - 1L
   nodes <- if (hit_index < end) nodes[seq.int(hit_index + 1L, end)] else nodes[0]
   txt <- vapply(nodes, node_text, character(1))
-  start <- which(grepl("Please cite", txt, ignore.case = TRUE))[1L]
-  if (is.na(start)) {
+  start <- which(grepl("^Please cite\\b", txt, ignore.case = TRUE))[1L]
+  guidance <- if (is.na(start)) character() else {
+    citation_block(nodes, txt, start)
+  }
+  if (!length(guidance)) {
     cli::cli_abort(c(
       "Citation guidance could not be extracted for this dataset.",
       "i" = "The UCDP download-page structure or citation wording may have changed.",
       "i" = "Consult the official dataset codebook or UCDP download page: {.url {(.ucdp_base)}}"
     ))
   }
-  unique(txt[seq.int(start, length(txt))][nzchar(txt[seq.int(start, length(txt))])])
+  unique(guidance)
+}
+
+citation_block <- function(nodes, txt, start) {
+  marker <- grepl("^Please cite[[:space:][:punct:]]*$", txt[[start]],
+                  ignore.case = TRUE)
+  after <- which(seq_along(txt) > start & nzchar(txt))
+  content <- integer()
+  if (length(after)) {
+    first <- nodes[[after[[1L]]]]
+    list_node <- xml2::xml_find_first(first, "ancestor::ul[1] | ancestor::ol[1]")
+    if (!inherits(list_node, "xml_missing")) {
+      prefix <- paste0(xml2::xml_path(list_node), "/")
+      content <- after[startsWith(vapply(nodes[after], xml2::xml_path,
+                                         character(1)), prefix)]
+    } else {
+      # For flat paragraphs, accept consecutive reference-like text only.
+      # Do not let a footer or an unrelated following paragraph count as guidance.
+      reference_like <- grepl(
+        "\\b(18|19|20)[0-9]{2}\\b|doi[.:/]|^[(]?[0-9]+[.)]|^Dataset version\\b",
+        txt[after], ignore.case = TRUE
+      ) & !grepl("^(Contact|Download|Updated|Last updated|See also)\\b",
+                 txt[after], ignore.case = TRUE)
+      boundary <- which(!reference_like)
+      content <- if (length(boundary)) after[seq_len(boundary[[1L]] - 1L)] else after
+    }
+    in_footer <- vapply(nodes[content], function(node) {
+      !inherits(xml2::xml_find_first(node, "ancestor::footer | ancestor::nav"),
+                "xml_missing")
+    }, logical(1))
+    content <- content[!in_footer]
+  }
+  if (marker && !length(content)) return(character())
+  txt[c(start, content)]
 }
 
 #' Check whether a downloaded UCDP file has a newer catalog version

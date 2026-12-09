@@ -40,7 +40,8 @@ all columns shared by the releases except key and ignored columns.}
 \item{ignore}{Columns to exclude from value comparisons. The release-level
 \code{version} column is ignored by default because it necessarily differs.}
 
-\item{tolerance}{Relative tolerance for comparisons between numeric values.}
+\item{tolerance}{Finite non-negative relative tolerance for comparisons
+between finite numeric values. Infinities are matched exactly.}
 
 \item{detail}{Return \code{"rows"} (the default), cell-level changes with
 \code{"cells"}, or only summaries with \code{"summary"}.}

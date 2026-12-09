@@ -63,6 +63,9 @@ A complete panel tibble. \code{.ucdp_observed} is \code{TRUE} only for groups
 present in the aggregated input; \code{.ucdp_in_coverage} records declared
 observational coverage; and \code{.ucdp_fill} is \code{"observed"},
 \code{"zero_filled"}, \code{"missing"}, or \code{"outside_coverage"}.
+The \code{ucdp_panel} attribute records \code{excluded_observed_groups}, the
+number of observed aggregate rows outside the requested universe or
+time window. This does not count raw observations dropped by aggregation.
 }
 \description{
 \code{ucdp_panel()} completes the entity-period combinations in an aggregated

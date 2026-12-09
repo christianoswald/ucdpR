@@ -1,3 +1,17 @@
+# ucdpR 0.8.4
+
+* Compare non-finite numeric values exactly, and reject infinite tolerances.
+* Report observed groups excluded by panel restrictions and deduplicate
+  vector universes.
+* Require citation content after a bare citation marker and exclude trailing
+  page text from citation lists.
+* Reject directory download destinations and test rollback after a failed
+  final file move.
+* Fix uniform fatality sampling at the upper integer boundary.
+* Expand the offline import regression tests and update all seven vignettes,
+  including a second-run checksum verification example.
+* Make live and external-package smoke tests opt-in.
+
 # ucdpR 0.8.3
 
 * Temporary imports in `ucdp_get()` leave the user-supplied destination

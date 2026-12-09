@@ -11,3 +11,14 @@ fixture_catalog <- function() {
   )
 }
 
+skip_unless_live_ucdp <- function() {
+  skip_on_cran()
+  skip_if(Sys.getenv("UCDPR_RUN_LIVE") != "true",
+          "Set UCDPR_RUN_LIVE=true to run live UCDP smoke tests.")
+  skip_if_offline(host = "ucdp.uu.se")
+}
+
+skip_unless_ucdp_integrations <- function() {
+  skip_if(Sys.getenv("UCDPR_RUN_INTEGRATIONS") != "true",
+          "Set UCDPR_RUN_INTEGRATIONS=true to run optional integration smoke tests.")
+}

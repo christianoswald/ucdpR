@@ -378,3 +378,10 @@ test_that("one or multiple draws retain their shape in either format", {
   }
 })
 
+test_that("uniform draws support the full nonnegative integer interval", {
+  x <- data.frame(low = 0, best = 1, high = .Machine$integer.max)
+  expect_no_warning(out <- ucdp_sample_fatalities(x, n = 3, seed = 2026))
+  expect_type(out$fatalities, "integer")
+  expect_false(anyNA(out$fatalities))
+  expect_true(all(out$fatalities >= 0 & out$fatalities <= .Machine$integer.max))
+})

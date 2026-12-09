@@ -18,7 +18,8 @@ test_that("citation guidance is extracted across nested containers", {
   page <- xml2::read_html(paste0(
     "<main><section><h3>UCDP Georeferenced Event Dataset (GED)</h3>",
     "<div><p>Available as CSV</p><div><p>Please cite</p>",
-    "<ul><li>GED citation one.</li><li>GED citation two.</li></ul></div></div>",
+    "<ul><li>GED citation one.</li><li>GED citation two.</li></ul>",
+    "<p>Other downloads and links.</p></div></div>",
     "</section><section><h3>Another dataset</h3>",
     "<p>Please cite</p><p>Other citation.</p></section></main>"
   ))
@@ -54,4 +55,13 @@ test_that("missing citation dataset fails separately", {
     ucdpR:::extract_ucdp_citation(page, "ged"),
     "No dataset matching"
   )
+})
+
+test_that("a bare citation marker and footer are insufficient", {
+  page <- xml2::read_html(paste0(
+    "<h2>UCDP Georeferenced Event Dataset (GED)</h2>",
+    "<p>Please cite:</p><footer><p>Copyright 2026</p></footer>"
+  ))
+  expect_error(ucdpR:::extract_ucdp_citation(page, "ged"),
+               "Citation guidance could not be extracted")
 })

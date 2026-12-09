@@ -75,3 +75,31 @@ test_that("country crosswalk rejects fractional identifiers", {
     "non-integer"
   )
 })
+test_that("a state-year table can receive national capabilities", {
+  skip_unless_ucdp_integrations()
+  skip_if_not_installed("peacesciencer")
+  x <- data.frame(country_id = c(2, 20, 2), year = c(2010, 2010, 2011))
+  state_year <- ucdp_to_peacesciencer(x, type = "state-year",
+                                    from = "cow", system = "cow",
+                                    code = "country_id")
+  out <- peacesciencer::add_nmc(state_year, keep = "cinc")
+  expect_equal(nrow(out), nrow(x))
+  expect_false(anyDuplicated(out[c("ccode", "year")]) > 0L)
+  expect_true("cinc" %in% names(out))
+  expect_true(any(is.finite(out$cinc)))
+})
+
+test_that("adapted events work with one uncertainUCDP draw per violence type", {
+  skip_unless_ucdp_integrations()
+  skip_if_not_installed("uncertainUCDP")
+  withr::local_seed(2026)
+  x <- ucdp_to_uncertainUCDP(data.frame(
+    best = c(2, 3, 5), type_of_violence = 1:3
+  ))
+  draws <- vapply(seq_len(nrow(x)), function(i) {
+    uncertainUCDP::runcertainUCDP(n = 1, fatalities = x$.ucdp_fatalities[[i]],
+                                 tov = x$.ucdp_tov[[i]])
+  }, numeric(1))
+  expect_length(draws, 3)
+  expect_true(all(is.finite(draws)))
+})

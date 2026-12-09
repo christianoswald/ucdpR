@@ -343,3 +343,12 @@ test_that("panel construction validates its specification", {
     "must not be later"
   )
 })
+test_that("panel restrictions count excluded observed groups and deduplicate vectors", {
+  x <- data.frame(conflict_id = c(1, 1, 2), year = c(2020, 2021, 2020))
+  out <- ucdp_panel(x, unit = "conflict-year", universe = c(1, 1, 3),
+                    start = 2020, end = 2020, coverage = c(2020, 2020))
+  expect_equal(nrow(out), 2)
+  expect_equal(sum(out$.ucdp_observed), 1)
+  expect_equal(out$n_events[out$conflict_id == 3], 0)
+  expect_equal(attr(out, "ucdp_panel")$excluded_observed_groups, 2)
+})

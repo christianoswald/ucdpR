@@ -74,3 +74,21 @@ test_that("temporary imports leave existing files intact on success and failure"
   expect_equal(readLines(original), c("id", "1"))
 })
 
+test_that("a successful offline transfer goes through the real import pipeline", {
+  skip_if_not_installed("readr")
+  skip_if_not("local_mocked_bindings" %in% getNamespaceExports("testthat"))
+  catalog <- fixture_catalog()
+  catalog$file_name[[1L]] <- "ged261.csv"
+  catalog$url[[1L]] <- "https://example.org/ged261.csv"
+  dest <- withr::local_tempdir()
+  local_mocked_bindings(
+    transfer_download = function(request, path) writeLines(c("id,year", "1,2020"), path),
+    .package = "ucdpR"
+  )
+  out <- ucdp_get("ged", version = "26.1", catalog = catalog, dest_dir = dest,
+                  keep_file = TRUE, overwrite = FALSE, quiet = TRUE)
+  expect_equal(out$year, 2020)
+  meta <- ucdp_metadata(out)
+  expect_identical(meta$version, "26.1")
+  expect_identical(meta$md5, unname(tools::md5sum(file.path(dest, "ged261.csv"))))
+})
