@@ -295,9 +295,14 @@ example is not evaluated in the vignette.
 ged <- ucdp_get("ged", version = "25.1")
 ged_precise <- ucdp_filter_precision(ged, where_prec = 1:2)
 ged_pg <- ucdp_to_priogrid(ged_precise)
-grid_year <- ucdp_aggregate(ged_pg, unit = "grid-year", id = "pgid")
+unmatched <- is.na(ged_pg$pgid)
+table(unmatched)
+grid_year <- ucdp_aggregate(
+  ged_pg[!unmatched, ], unit = "grid-year", id = "pgid"
+)
+attr(grid_year, "ucdp_aggregation")$rows_dropped
 ```
 
 A one-layer `SpatRaster` may be supplied through `grid` to freeze the
-exact grid definition. The conventional `pgid` output is designed to
-remain usable with the planned `priogridR` package as well.
+exact grid definition. Verify grid resolution and identifiers before
+joining to a `priogrid` or `priogridR` table.

@@ -93,7 +93,10 @@ ucdp_panel(
 A complete panel tibble. `.ucdp_observed` is `TRUE` only for groups
 present in the aggregated input; `.ucdp_in_coverage` records declared
 observational coverage; and `.ucdp_fill` is `"observed"`,
-`"zero_filled"`, `"missing"`, or `"outside_coverage"`.
+`"zero_filled"`, `"missing"`, or `"outside_coverage"`. The `ucdp_panel`
+attribute records `excluded_observed_groups`, the number of observed
+aggregate rows outside the requested universe or time window. This does
+not count raw observations dropped by aggregation.
 
 ## Examples
 

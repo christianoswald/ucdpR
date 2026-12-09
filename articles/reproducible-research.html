@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Reproducible research with UCDP data</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.3/vignettes/reproducible-research.Rmd" class="external-link"><code>vignettes/reproducible-research.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/reproducible-research.Rmd" class="external-link"><code>vignettes/reproducible-research.Rmd</code></a></small>
       <div class="d-none name"><code>reproducible-research.Rmd</code></div>
     </div>
 
@@ -274,33 +274,50 @@ the panel must include entities that never appear in the event data.
 Here, conflict 3 is included only because it is in the declared
 universe. In an applied study that universe should come from the
 research design or a separate roster, not from an arbitrary sequence of
-IDs.</p>
+IDs. If you restrict the universe or date range, inspect how many
+observed groups the restriction left out:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">panel</span>, <span class="st">"ucdp_panel"</span><span class="op">)</span><span class="op">$</span><span class="va">excluded_observed_groups</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="retain-provenance-with-live-data">Retain provenance with live data<a class="anchor" aria-label="anchor" href="#retain-provenance-with-live-data"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="st">"provenance"</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">prio</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span></span>
 <span>  <span class="st">"prio"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span>,</span>
 <span>  dest_dir <span class="op">=</span> <span class="st">"data-raw"</span>, keep_file <span class="op">=</span> <span class="cn">TRUE</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span>, <span class="st">"provenance/prio-25.1.csv"</span>,</span>
+<span><span class="va">metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span>
+<span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">metadata</span>, <span class="st">"provenance/prio-25.1.csv"</span>,</span>
 <span>                 row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ucdp_schema.html">ucdp_schema</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span>
 <span><span class="va">validation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">prio</span>, key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"conflict_id"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">validation</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">validation</span><span class="op">$</span><span class="va">valid</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">validation</span><span class="op">$</span><span class="va">valid</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">prio</span>, <span class="st">"provenance/prio-25.1.rds"</span><span class="op">)</span></span></code></pre></div>
 <p>The pinned version is an illustrative frozen release. A new project
 should select and record the exact release required by its research
 design rather than treating an example version as the current
 default.</p>
-<p>This first-run example stores the original archive alongside a
-metadata record. Archive and metadata together let you verify the
-checksum later. On a rerun, use the saved analytical input or the
-archived file rather than overwriting the original download. The
-conflict panel above uses synthetic events; the live PRIO data here are
-already at conflict-year level.</p>
+<p>On the second run, load the saved object and confirm that its
+provenance matches both the saved record and the retained download. No
+download is needed:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">prio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"provenance/prio-25.1.rds"</span><span class="op">)</span></span>
+<span><span class="va">record</span> <span class="op">&lt;-</span> <span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"provenance/prio-25.1.csv"</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="va">archive</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="st">"data-raw"</span>, <span class="va">record</span><span class="op">$</span><span class="va">file_name</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">archive</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">metadata</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">prio</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">metadata</span><span class="op">$</span><span class="va">version</span>, <span class="va">record</span><span class="op">$</span><span class="va">version</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">metadata</span><span class="op">$</span><span class="va">md5</span>, <span class="va">record</span><span class="op">$</span><span class="va">md5</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">tools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/tools/md5sum.html" class="external-link">md5sum</a></span><span class="op">(</span><span class="va">archive</span><span class="op">)</span><span class="op">)</span>, <span class="va">record</span><span class="op">$</span><span class="va">md5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">prio</span>, key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"conflict_id"</span>, <span class="st">"year"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">valid</span><span class="op">)</span></span></code></pre></div>
+<p>The conflict panel above uses synthetic events; the live PRIO data
+here are already at conflict-year level.</p>
 </div>
 <div class="section level2">
 <h2 id="keep-documentation-with-the-release">Keep documentation with the release<a class="anchor" aria-label="anchor" href="#keep-documentation-with-the-release"></a>
@@ -308,7 +325,7 @@ already at conflict-year level.</p>
 <p>Codebooks explain variables and coding rules; version histories
 explain changes between releases; citation guidance records the
 attribution requested by UCDP.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ucdp_codebook.html">ucdp_codebook</a></span><span class="op">(</span></span>
 <span>  <span class="st">"prio"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, dest_dir <span class="op">=</span> <span class="st">"documentation"</span></span>
 <span><span class="op">)</span></span>
@@ -326,7 +343,7 @@ current codebook for an older release.</p>
 <p>UCDP’s replication archive is distinct from its ordinary dataset
 catalog. It contains frozen files associated with particular
 publications.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">replication</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_replication_catalog.html">ucdp_replication_catalog</a></span><span class="op">(</span></span>
 <span>  query <span class="op">=</span> <span class="st">"Georeferenced"</span>, year <span class="op">=</span> <span class="fl">2025</span>, type <span class="op">=</span> <span class="st">"data"</span></span>
 <span><span class="op">)</span></span>

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Getting started with ucdpR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.3/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
       <div class="d-none name"><code>getting-started.Rmd</code></div>
     </div>
 
@@ -89,13 +89,18 @@ interoperability, and release comparison.</p>
 <span><span class="co"># Choose the version required by the study; this example pins 25.1.</span></span>
 <span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span><span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ucdp_metadata.html">ucdp_metadata</a></span><span class="op">(</span><span class="va">ged</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">ged</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">validation</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_validate.html">ucdp_validate</a></span><span class="op">(</span><span class="va">ged</span><span class="op">)</span></span>
+<span><span class="va">validation</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">validation</span><span class="op">$</span><span class="va">issues</span><span class="op">)</span></span></code></pre></div>
 <p>Specifying a version makes the analytical input explicit. Objects
 returned by <code><a href="../reference/ucdp_get.html">ucdp_get()</a></code> retain the selected catalog record,
 source URL, checksum, retrieval time, and package version in their
 <code>ucdp_source</code> attribute. Version <code>25.1</code> is used
 here as an illustrative frozen release, not as an assumption about which
 release is currently newest.</p>
+<p>Inspect flagged records before deciding what to exclude. A warning
+can be consistent with UCDP coding conventions, such as a non-monotonic
+GED fatality triplet; don’t automatically drop those records.</p>
 <p>Most analytical helpers also work with ordinary data frames. This
 makes it possible to inspect a prepared subset without another
 download:</p>

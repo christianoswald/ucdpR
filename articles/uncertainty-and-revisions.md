@@ -143,6 +143,8 @@ comparison$modified
 
 added <- comparison$added
 added$in_shared_year <- added$year %in% intersect(old$year, new$year)
+stopifnot(sum(added$in_shared_year) == 1L,
+          sum(!added$in_shared_year) == 1L)
 added[c("id", "year", "in_shared_year")]
 #> # A tibble: 2 × 3
 #>      id  year in_shared_year

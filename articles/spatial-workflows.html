@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Spatial and precision-aware workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.3/vignettes/spatial-workflows.Rmd" class="external-link"><code>vignettes/spatial-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/spatial-workflows.Rmd" class="external-link"><code>vignettes/spatial-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-workflows.Rmd</code></div>
     </div>
 
@@ -345,11 +345,16 @@ vignette.</p>
 <code class="sourceCode R"><span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span><span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span><span class="op">)</span></span>
 <span><span class="va">ged_precise</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_filter_precision.html">ucdp_filter_precision</a></span><span class="op">(</span><span class="va">ged</span>, where_prec <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">ged_pg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_to_priogrid.html">ucdp_to_priogrid</a></span><span class="op">(</span><span class="va">ged_precise</span><span class="op">)</span></span>
-<span><span class="va">grid_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_aggregate.html">ucdp_aggregate</a></span><span class="op">(</span><span class="va">ged_pg</span>, unit <span class="op">=</span> <span class="st">"grid-year"</span>, id <span class="op">=</span> <span class="st">"pgid"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">unmatched</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ged_pg</span><span class="op">$</span><span class="va">pgid</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">unmatched</span><span class="op">)</span></span>
+<span><span class="va">grid_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_aggregate.html">ucdp_aggregate</a></span><span class="op">(</span></span>
+<span>  <span class="va">ged_pg</span><span class="op">[</span><span class="op">!</span><span class="va">unmatched</span>, <span class="op">]</span>, unit <span class="op">=</span> <span class="st">"grid-year"</span>, id <span class="op">=</span> <span class="st">"pgid"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">grid_year</span>, <span class="st">"ucdp_aggregation"</span><span class="op">)</span><span class="op">$</span><span class="va">rows_dropped</span></span></code></pre></div>
 <p>A one-layer <code>SpatRaster</code> may be supplied through
-<code>grid</code> to freeze the exact grid definition. The conventional
-<code>pgid</code> output is designed to remain usable with the planned
-<code>priogridR</code> package as well.</p>
+<code>grid</code> to freeze the exact grid definition. Verify grid
+resolution and identifiers before joining to a <code>priogrid</code> or
+<code>priogridR</code> table.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

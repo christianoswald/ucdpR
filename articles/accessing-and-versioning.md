@@ -114,10 +114,19 @@ indicator of `NA` means that the release identifiers cannot be ordered
 reliably. Historical monthly Candidate releases can be pinned in the
 same way, for example with `version = "25.0.12"`.
 
+On a rerun, `overwrite = FALSE` protects the retained archive instead of
+downloading over it. Save the imported object with
+[`saveRDS()`](https://rdrr.io/r/base/readRDS.html) and reload it with
+[`readRDS()`](https://rdrr.io/r/base/readRDS.html); see the checksum
+verification example in
+[`vignette("reproducible-research")`](https://christianoswald.github.io/ucdpR/articles/reproducible-research.md).
+
 ## Resolve variants explicitly
 
 Some datasets contain several downloadable variants. Search first, then
-make the intended level visible in the analysis script.
+make the intended level visible in the analysis script. This example
+deliberately uses the current release; pin a version for a reproducible
+analysis.
 
 ``` r
 

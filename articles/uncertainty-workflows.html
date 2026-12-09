@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Uncertainty workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.3/vignettes/uncertainty-workflows.Rmd" class="external-link"><code>vignettes/uncertainty-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/uncertainty-workflows.Rmd" class="external-link"><code>vignettes/uncertainty-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>uncertainty-workflows.Rmd</code></div>
     </div>
 
@@ -403,7 +403,8 @@ one draw for each event while retaining its own violence type:</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">prepared</span><span class="op">$</span><span class="va">.ucdp_uncertain_draw</span> <span class="op">&lt;-</span> <span class="va">simulated</span></span></code></pre></div>
+<span><span class="va">prepared</span><span class="op">$</span><span class="va">.ucdp_uncertain_draw</span> <span class="op">&lt;-</span> <span class="va">simulated</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">simulated</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">prepared</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.finite</a></span><span class="op">(</span><span class="va">simulated</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Consult the <code>uncertainUCDP</code> documentation and cite that
 package when using its model. Preserve the exact UCDP release, source
 metadata, and all assumptions in the research record.</p>

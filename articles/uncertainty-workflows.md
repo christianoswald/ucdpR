@@ -360,6 +360,7 @@ simulated <- vapply(
 )
 
 prepared$.ucdp_uncertain_draw <- simulated
+stopifnot(length(simulated) == nrow(prepared), all(is.finite(simulated)))
 ```
 
 Consult the `uncertainUCDP` documentation and cite that package when

@@ -82,19 +82,22 @@ aggregate first. The toy table above is already at the state-year level:
 
 ``` r
 
-# Run the offline setup above first. These input GW codes, unlike the
-# invented target codes in the toy crosswalk, are used as supplied.
-state_year <- country_year
+# Use CoW codes and years covered by the capabilities dataset.
+state_year <- data.frame(country_id = c(2, 20, 2), year = c(2010, 2010, 2011))
 
 ps_state_year <- ucdp_to_peacesciencer(
   state_year,
   type = "state-year",
-  system = "gw",
+  from = "cow",
+  system = "cow",
   code = "country_id"
 )
 
-# peacesciencer functions can now recognize the data type and state system
-ps_state_year <- peacesciencer::add_nmc(ps_state_year)
+# Attach peacesciencer so add_nmc() can resolve its bundled cow_nmc data.
+library(peacesciencer)
+ps_state_year <- peacesciencer::add_nmc(ps_state_year, keep = "cinc")
+stopifnot("cinc" %in% names(ps_state_year),
+          !anyDuplicated(ps_state_year[c("ccode", "year")]))
 ```
 
 Dyad-year data use `code` and `code2` and become `gwcode1`/`gwcode2` or

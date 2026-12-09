@@ -62,7 +62,8 @@ ucdp_compare_versions(
 
 - tolerance:
 
-  Relative tolerance for comparisons between numeric values.
+  Finite non-negative relative tolerance for comparisons between finite
+  numeric values. Infinities are matched exactly.
 
 - detail:
 

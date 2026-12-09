@@ -13,7 +13,7 @@ zero-filled combinations are never indistinguishable from source groups."><meta 
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ zero-filled combinations are never indistinguishable from source groups."><meta 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Construct complete UCDP analytical panels</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.3/R/aggregate.R" class="external-link"><code>R/aggregate.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/R/aggregate.R" class="external-link"><code>R/aggregate.R</code></a></small>
       <div class="d-none name"><code>ucdp_panel.Rd</code></div>
     </div>
 
@@ -139,7 +139,10 @@ aggregate columns or missing values?</p></dd>
     <p>A complete panel tibble. <code>.ucdp_observed</code> is <code>TRUE</code> only for groups
 present in the aggregated input; <code>.ucdp_in_coverage</code> records declared
 observational coverage; and <code>.ucdp_fill</code> is <code>"observed"</code>,
-<code>"zero_filled"</code>, <code>"missing"</code>, or <code>"outside_coverage"</code>.</p>
+<code>"zero_filled"</code>, <code>"missing"</code>, or <code>"outside_coverage"</code>.
+The <code>ucdp_panel</code> attribute records <code>excluded_observed_groups</code>, the
+number of observed aggregate rows outside the requested universe or
+time window. This does not count raw observations dropped by aggregation.</p>
     </div>
 
     <div class="section level2">

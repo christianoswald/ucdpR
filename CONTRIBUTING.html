@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,13 +39,25 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="logo.svg" class="logo" alt=""><h1>Contributing to ucdpR</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.3/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
     </div>
 
 <div id="contributing-to-ucdpr" class="section level1">
 
 <p>Bug reports and pull requests are welcome at <a href="https://github.com/christianoswald/ucdpR" class="external-link uri">https://github.com/christianoswald/ucdpR</a>. Please include a minimal reproducible example with bug reports. New code should include tests and should pass <code>devtools::check()</code> and <code>urlchecker::url_check()</code>.</p>
 <p>By contributing, you agree to follow the project’s code of conduct.</p>
+<div class="section level3">
+<h3 id="smoke-tests">Smoke tests<a class="anchor" aria-label="anchor" href="#smoke-tests"></a></h3>
+<p>The default test suite does not contact the live UCDP site. To exercise live discovery, citation retrieval and a BRD download, run:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_envvar.html" class="external-link">with_envvar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>UCDPR_RUN_LIVE <span class="op">=</span> <span class="st">"true"</span><span class="op">)</span>,</span>
+<span>                  <span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span>filter <span class="op">=</span> <span class="st">"^live$"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>To run the optional <code>peacesciencer</code> and <code>uncertainUCDP</code> handoff tests, install both packages and run the following in a fresh R session. Attach <code>peacesciencer</code> so that <code><a href="https://rdrr.io/pkg/peacesciencer/man/add_nmc.html" class="external-link">add_nmc()</a></code> can resolve its bundled <code>cow_nmc</code> data.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/svmiller/peacesciencer/" class="external-link">peacesciencer</a></span><span class="op">)</span></span>
+<span><span class="fu">withr</span><span class="fu">::</span><span class="fu"><a href="https://withr.r-lib.org/reference/with_envvar.html" class="external-link">with_envvar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>UCDPR_RUN_INTEGRATIONS <span class="op">=</span> <span class="st">"true"</span><span class="op">)</span>,</span>
+<span>                  <span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span>filter <span class="op">=</span> <span class="st">"^interoperability$"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 
   </main></div>
