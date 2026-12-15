@@ -352,3 +352,17 @@ test_that("panel restrictions count excluded observed groups and deduplicate vec
   expect_equal(out$n_events[out$conflict_id == 3], 0)
   expect_equal(attr(out, "ucdp_panel")$excluded_observed_groups, 2)
 })
+test_that("explicit dates override stored periods in aggregation and raw panels", {
+  x <- data.frame(id = 1:2, conflict_id = 1, year = 2020, month = 12,
+                  date_start = as.Date(c("2020-12-30", "2020-12-31")),
+                  analytical_date = as.Date(c("2021-01-02", "2021-02-01")))
+  expect_equal(ucdp_aggregate(x, "conflict-month")$month, 12L)
+  yearly <- ucdp_aggregate(x, "conflict-year", date = "analytical_date")
+  expect_equal(yearly$year, 2021L)
+  monthly <- ucdp_aggregate(x, "conflict-month", date = "analytical_date")
+  expect_equal(monthly$month, c(1L, 2L))
+  panel <- ucdp_panel(x, unit = "conflict-month", date = "analytical_date")
+  expect_equal(panel$year, c(2021L, 2021L))
+  expect_equal(panel$month, c(1L, 2L))
+  expect_error(ucdp_aggregate(x, "conflict-year", date = "unknown"), "unknown")
+})

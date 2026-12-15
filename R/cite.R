@@ -120,6 +120,8 @@ citation_block <- function(nodes, txt, start) {
 #'   logical `update_available` value. Dotted numeric identifiers are compared
 #'   component by component. An exact match to the selected current release
 #'   is not an update; an indeterminate comparison returns `NA`.
+#'   If multiple dataset or variant series match and their versions differ,
+#'   refine the selection before comparing.
 #' @export
 #' @examples
 #' catalog <- tibble::tibble(
@@ -159,6 +161,16 @@ ucdp_update_available <- function(dataset, version, variant = NULL,
   }
   versions <- versions[nzchar(versions)]
   if (!length(versions)) cli::cli_abort("No version information was found for {.val {dataset}}.")
+  series <- unique(data.frame(
+    dataset = tolower(trimws(x$dataset)),
+    variant = ifelse(is.na(x$variant), "", tolower(trimws(x$variant)))
+  ))
+  if (nrow(series) > 1L && length(versions) > 1L) {
+    cli::cli_abort(c(
+      "Multiple UCDP dataset series match and have different versions.",
+      "i" = "Refine {.arg dataset}, {.arg variant}, or {.arg format}."
+    ))
+  }
   current <- if (length(versions) == 1L) {
     versions[[1L]]
   } else if (all(is_dotted_ucdp_version(versions))) {

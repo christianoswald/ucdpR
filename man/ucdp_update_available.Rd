@@ -29,6 +29,8 @@ A one-row tibble with the supplied and current versions and a
 logical \code{update_available} value. Dotted numeric identifiers are compared
 component by component. An exact match to the selected current release
 is not an update; an indeterminate comparison returns \code{NA}.
+If multiple dataset or variant series match and their versions differ,
+refine the selection before comparing.
 }
 \description{
 Check whether a downloaded UCDP file has a newer catalog version

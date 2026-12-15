@@ -94,3 +94,18 @@ test_that("version-history requests validate ambiguity before downloading", {
   )
   expect_error(ucdp_version_history("prio", open = NA), "TRUE or FALSE")
 })
+test_that("colliding archive filenames are rejected before any transfer", {
+  records <- data.frame(
+    title = c("Same", "Same"), format = "csv",
+    url = c("https://example.org/a.csv", "https://example.org/b.csv"),
+    file_name = c("SAME.csv", NA_character_)
+  )
+  dest <- withr::local_tempdir()
+  for (overwrite in c(FALSE, TRUE)) {
+    expect_error(
+      ucdpR:::download_archive_records(records, dest, overwrite, quiet = TRUE),
+      "colliding destination filenames"
+    )
+    expect_length(list.files(dest, all.files = TRUE, no.. = TRUE), 0L)
+  }
+})

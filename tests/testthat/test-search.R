@@ -71,6 +71,7 @@ test_that("update checks can select formats and variants", {
 test_that("versions are ordered by components and unknown comparisons are explicit", {
   catalog <- fixture_catalog()[1:2, ]
   catalog$source <- "current"
+  catalog$dataset <- catalog$dataset[[1L]]
   catalog$version <- c("25.0.100", "25.1")
   expect_identical(ucdp_versions("ged", catalog = catalog)$version,
                    c("25.1", "25.0.100"))
@@ -85,5 +86,17 @@ test_that("versions are ordered by components and unknown comparisons are explic
   out <- ucdp_update_available("ged", "25.1", catalog = catalog)
   expect_true(is.na(out$current_version))
   expect_true(is.na(out$update_available))
+})
+
+test_that("update checks do not mix versions from different variants", {
+  catalog <- fixture_catalog()[3:4, ]
+  catalog$version <- c("25.1", "26.1")
+  expect_error(ucdp_update_available("brd", "25.1", catalog = catalog),
+               "Multiple UCDP dataset series")
+  expect_false(ucdp_update_available(
+    "brd", "25.1", variant = "dyadic", format = "csv", catalog = catalog
+  )$update_available)
+  catalog$version <- "25.1"
+  expect_false(ucdp_update_available("brd", "25.1", catalog = catalog)$update_available)
 })
 

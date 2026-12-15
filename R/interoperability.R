@@ -114,6 +114,9 @@ validate_country_crosswalk <- function(x) {
 #' @param missing Handling of missing coordinates or cells outside the grid.
 #' @return A tibble (or `sf` object when the input is `sf`) with a PRIO-GRID
 #'   identifier and preserved UCDP provenance.
+#'   The `ucdp_priogrid` attribute counts `matched`, `unmatched`,
+#'   `missing_geometry`, and `no_cell_assignment` over all input rows,
+#'   including rows removed by `missing = "drop"`.
 #' @export
 #' @examples
 #' events <- data.frame(id = 1:2, longitude = c(10, 20), latitude = c(50, 60))
@@ -130,7 +133,7 @@ ucdp_to_priogrid <- function(data, longitude = NULL, latitude = NULL,
   source <- attr(data, "ucdp_source", exact = TRUE)
   was_sf <- inherits(data, "sf")
   points <- ucdp_as_sf(data, longitude = longitude, latitude = latitude,
-                       crs = 4326, missing = if (missing == "drop") "drop" else "keep")
+                       crs = 4326, missing = "keep")
   if (is.null(grid)) {
     require_optional("priogrid", "create the configured PRIO-GRID raster")
     blank_grid <- getExportedValue("priogrid", "prio_blank_grid")
@@ -143,7 +146,9 @@ ucdp_to_priogrid <- function(data, longitude = NULL, latitude = NULL,
   }
   transformed <- sf::st_transform(points, terra::crs(grid, proj = TRUE))
   values <- rep(NA_real_, nrow(points))
-  complete <- !sf::st_is_empty(transformed)
+  empty <- sf::st_is_empty(transformed)
+  empty[is.na(empty)] <- TRUE
+  complete <- !empty
   if (any(complete)) {
     xy <- sf::st_coordinates(transformed[complete, , drop = FALSE])
     extracted <- terra::extract(grid, xy[, 1:2, drop = FALSE])
@@ -157,7 +162,10 @@ ucdp_to_priogrid <- function(data, longitude = NULL, latitude = NULL,
   if (missing == "drop") points <- points[!missed, , drop = FALSE]
   out <- if (was_sf) points else tibble::as_tibble(sf::st_drop_geometry(points))
   if (!is.null(source)) attr(out, "ucdp_source") <- source
-  attr(out, "ucdp_priogrid") <- list(pgid = pgid, matched = sum(!missed), unmatched = sum(missed))
+  attr(out, "ucdp_priogrid") <- list(
+    pgid = pgid, matched = sum(!missed), unmatched = sum(missed),
+    missing_geometry = sum(empty), no_cell_assignment = sum(complete & missed)
+  )
   out
 }
 

@@ -33,8 +33,8 @@ accepted in place of hyphens.}
 \item{id}{Optional entity column or columns. When omitted, common names are
 detected for the selected unit.}
 
-\item{date}{Optional date column used to derive year and month. Existing
-\code{year} and \code{month} columns are preferred when both are available.}
+\item{date}{Optional date column used to derive year and month. When
+supplied, it takes precedence over existing \code{year} and \code{month} columns.}
 
 \item{by}{Additional grouping columns retained in the output.}
 

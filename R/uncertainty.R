@@ -430,7 +430,10 @@ ucdp_sensitivity <- function(
 #' @param reference Reference scenario.
 #' @param value Numeric result column. It is detected only when unambiguous.
 #' @param by Optional comparison-key columns. By default, all non-result,
-#'   non-scenario specification columns are used.
+#'   non-scenario specification columns are used. Numeric columns are not
+#'   inferred as keys for sensitivity results. For year-specific results,
+#'   supply `by = c("year", ".where_precision", ".date_precision")` and
+#'   specify the outcome with `value`.
 #' @param relative Include relative differences from the reference?
 #' @return A tibble containing scenario values, reference values, and absolute
 #'   and optional relative differences.

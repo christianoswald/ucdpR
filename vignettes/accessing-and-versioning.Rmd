@@ -103,13 +103,24 @@ with `readRDS()`; see the checksum verification example in
 ## Resolve variants explicitly
 
 Some datasets contain several downloadable variants. Search first, then make
-the intended level visible in the analysis script. This example deliberately uses
-the current release; pin a version for a reproducible analysis.
+the intended level visible in the analysis script. Use the same variant and
+format for the update check and the pinned import.
 
 ```{r, eval = FALSE}
-ucdp_search("Battle[- ]Related Deaths")
-brd_dyadic <- ucdp_get("brd", variant = "dyadic", format = "csv")
+catalog <- ucdp_catalog(include_historical = TRUE)
+matches <- ucdp_search("Battle[- ]Related Deaths", catalog = catalog)
+matches[grepl("dyadic", matches$variant, ignore.case = TRUE) &
+          matches$format == "csv", ]
+pin <- "25.1" # Select the release for the analysis from the matching records.
+ucdp_update_available("brd", pin, variant = "dyadic", format = "csv",
+                      catalog = catalog)
+brd_dyadic <- ucdp_get("brd", version = pin, variant = "dyadic", format = "csv",
+                       catalog = catalog)
 ```
+
+If the update check reports conflicting series, narrow the dataset or variant
+pattern or select a format before retrying. An available update does not
+change the pinned import.
 
 ## Record citation guidance
 

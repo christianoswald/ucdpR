@@ -195,13 +195,26 @@ download_archive_records <- function(records, dest_dir, overwrite, quiet) {
   validate_flag(quiet, "quiet")
   paths <- character(nrow(records))
   checksums <- character(nrow(records))
-  for (i in seq_len(nrow(records))) {
+  file_names <- vapply(seq_len(nrow(records)), function(i) {
     file_name <- records$file_name[[i]]
     if (is.na(file_name) || !nzchar(file_name)) {
       extension <- if (records$format[[i]] == "other") "file" else records$format[[i]]
       file_name <- paste0(safe_name(records$title[[i]]), ".", extension)
     }
-    destination <- file.path(dest_dir, file_name)
+    file_name
+  }, character(1))
+  # Treat case-only differences as collisions for portability.
+  destination_keys <- tolower(file_names)
+  collisions <- duplicated(destination_keys) |
+    duplicated(destination_keys, fromLast = TRUE)
+  if (any(collisions)) {
+    cli::cli_abort(c(
+      "UCDP archive records have colliding destination filenames.",
+      "i" = "Refine the selection before downloading: {unique(file_names[collisions])}."
+    ))
+  }
+  for (i in seq_len(nrow(records))) {
+    destination <- file.path(dest_dir, file_names[[i]])
     if (!quiet) cli::cli_inform("Downloading {.field {records$title[[i]]}} to {.path {destination}}...")
     paths[[i]] <- download_to_destination(
       ucdp_request(records$url[[i]]), destination, overwrite,

@@ -33,6 +33,9 @@ identifiers. If omitted, \code{priogrid::prio_blank_grid()} is used.}
 \value{
 A tibble (or \code{sf} object when the input is \code{sf}) with a PRIO-GRID
 identifier and preserved UCDP provenance.
+The \code{ucdp_priogrid} attribute counts \code{matched}, \code{unmatched},
+\code{missing_geometry}, and \code{no_cell_assignment} over all input rows,
+including rows removed by \code{missing = "drop"}.
 }
 \description{
 Converts event coordinates to points and extracts the \code{pgid} from the grid

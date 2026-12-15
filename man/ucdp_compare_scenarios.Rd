@@ -21,7 +21,10 @@ ucdp_compare_scenarios(
 \item{value}{Numeric result column. It is detected only when unambiguous.}
 
 \item{by}{Optional comparison-key columns. By default, all non-result,
-non-scenario specification columns are used.}
+non-scenario specification columns are used. Numeric columns are not
+inferred as keys for sensitivity results. For year-specific results,
+supply \code{by = c("year", ".where_precision", ".date_precision")} and
+specify the outcome with \code{value}.}
 
 \item{relative}{Include relative differences from the reference?}
 }

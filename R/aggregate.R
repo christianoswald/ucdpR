@@ -78,8 +78,8 @@ ucdp_fatalities <- function(data, by = NULL, low = NULL, best = NULL,
 #'   accepted in place of hyphens.
 #' @param id Optional entity column or columns. When omitted, common names are
 #'   detected for the selected unit.
-#' @param date Optional date column used to derive year and month. Existing
-#'   `year` and `month` columns are preferred when both are available.
+#' @param date Optional date column used to derive year and month. When
+#'   supplied, it takes precedence over existing `year` and `month` columns.
 #' @param by Additional grouping columns retained in the output.
 #' @param include_fatalities Include aggregated fatality estimates when a
 #'   recognized triplet is present?
@@ -591,10 +591,10 @@ detect_entity_columns <- function(data, type) {
 }
 
 aggregation_time <- function(data, period, date) {
-  if (period == "year" && "year" %in% names(data)) {
+  if (is.null(date) && period == "year" && "year" %in% names(data)) {
     return(list(year = integer_time(data$year, "year"), month = NULL))
   }
-  if (period == "month" && all(c("year", "month") %in% names(data))) {
+  if (is.null(date) && period == "month" && all(c("year", "month") %in% names(data))) {
     year <- integer_time(data$year, "year")
     month <- integer_time(data$month, "month")
     if (any(month < 1L | month > 12L, na.rm = TRUE)) {

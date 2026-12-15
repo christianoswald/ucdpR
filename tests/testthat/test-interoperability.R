@@ -41,6 +41,15 @@ test_that("PRIO-GRID assignment accepts a frozen raster", {
   expect_equal(attr(out, "ucdp_priogrid")$unmatched, 1)
   expect_equal(nrow(ucdp_to_priogrid(x, grid = grid, missing = "drop")), 2)
   expect_error(ucdp_to_priogrid(x, grid = grid, missing = "error"), "1 row")
+  x <- rbind(x, data.frame(id = 4, longitude = NA_real_, latitude = NA_real_))
+  kept <- ucdp_to_priogrid(x, grid = grid)
+  dropped <- ucdp_to_priogrid(x, grid = grid, missing = "drop")
+  info <- attr(dropped, "ucdp_priogrid")
+  expect_equal(dropped$id, 1:2)
+  expect_identical(info, attr(kept, "ucdp_priogrid"))
+  expect_equal(info$missing_geometry, 1)
+  expect_equal(info$no_cell_assignment, 1)
+  expect_equal(info$matched + info$unmatched, nrow(x))
 })
 
 test_that("peacesciencer bridge standardizes state-year keys", {

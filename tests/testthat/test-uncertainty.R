@@ -385,3 +385,16 @@ test_that("uniform draws support the full nonnegative integer interval", {
   expect_false(anyNA(out$fatalities))
   expect_true(all(out$fatalities >= 0 & out$fatalities <= .Machine$integer.max))
 })
+test_that("scenario comparison supports explicit numeric year keys", {
+  x <- data.frame(year = 2020:2021, low = c(1, 2), best = c(3, 5),
+                  high = c(4, 6))
+  sensitivity <- ucdp_sensitivity(
+    x, scenarios = c("low", "best"),
+    analysis = function(d) data.frame(year = d$year, total = d$.ucdp_fatalities)
+  )
+  expect_error(ucdp_compare_scenarios(sensitivity, value = "total"), "duplicated")
+  out <- ucdp_compare_scenarios(
+    sensitivity, value = "total", by = c("year", ".where_precision", ".date_precision")
+  )
+  expect_equal(out$difference[out$.scenario == "low"], c(-2, -3))
+})
