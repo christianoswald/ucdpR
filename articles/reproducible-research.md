@@ -224,6 +224,33 @@ attr(panel, "ucdp_panel")$excluded_observed_groups
 #> [1] 0
 ```
 
+## Choose the analytical date
+
+An explicit analytical date overrides the periods already stored in the
+input. Here, an event beginning in December is assigned to January when
+the research design uses its analytical date instead:
+
+``` r
+
+event <- data.frame(
+  conflict_id = 1L, year = 2020L, month = 12L,
+  date_start = as.Date("2020-12-31"),
+  analytical_date = as.Date("2021-01-02")
+)
+by_start <- ucdp_aggregate(event, "conflict-month", date = "date_start")
+by_analysis <- ucdp_aggregate(event, "conflict-month", date = "analytical_date")
+stopifnot(by_start$month == 12L, by_analysis$month == 1L)
+rbind(by_start, by_analysis)
+#> # A tibble: 2 × 4
+#>   conflict_id  year month n_events
+#>         <int> <int> <int>    <int>
+#> 1           1  2020    12        1
+#> 2           1  2021     1        1
+```
+
+Record which date defines the unit of analysis before comparing period
+counts.
+
 ## Retain provenance with live data
 
 ``` r

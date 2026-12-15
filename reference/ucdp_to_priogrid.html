@@ -15,7 +15,7 @@ pgid output is also intended as a stable bridge for future grid tooling."><meta 
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@ pgid output is also intended as a stable bridge for future grid tooling."><meta 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Assign UCDP events to PRIO-GRID cells</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.4/R/interoperability.R" class="external-link"><code>R/interoperability.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/R/interoperability.R" class="external-link"><code>R/interoperability.R</code></a></small>
       <div class="d-none name"><code>ucdp_to_priogrid.Rd</code></div>
     </div>
 
@@ -106,7 +106,10 @@ identifiers. If omitted, <code>priogrid::prio_blank_grid()</code> is used.</p></
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble (or <code>sf</code> object when the input is <code>sf</code>) with a PRIO-GRID
-identifier and preserved UCDP provenance.</p>
+identifier and preserved UCDP provenance.
+The <code>ucdp_priogrid</code> attribute counts <code>matched</code>, <code>unmatched</code>,
+<code>missing_geometry</code>, and <code>no_cell_assignment</code> over all input rows,
+including rows removed by <code>missing = "drop"</code>.</p>
     </div>
 
     <div class="section level2">

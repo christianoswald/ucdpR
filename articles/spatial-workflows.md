@@ -252,12 +252,26 @@ toy_grid <- terra::rast(
   crs = "EPSG:4326"
 )
 toy_grid <- terra::setValues(toy_grid, 1:4)
-assigned <- ucdp_to_priogrid(events, grid = toy_grid)
+outside <- events[1, ]
+outside$id <- 7L
+outside$longitude <- 30
+grid_events <- rbind(events, outside)
+assigned <- ucdp_to_priogrid(grid_events, grid = toy_grid)
 assigned[is.na(assigned$pgid), c("id", "year", "where_prec")]
-#> # A tibble: 1 × 3
+#> # A tibble: 2 × 3
 #>      id  year where_prec
 #>   <int> <dbl>      <dbl>
 #> 1     6  2021          6
+#> 2     7  2020          1
+assignment <- attr(assigned, "ucdp_priogrid")
+unlist(assignment[c("matched", "missing_geometry", "no_cell_assignment")])
+#>            matched   missing_geometry no_cell_assignment 
+#>                  5                  1                  1
+stopifnot(
+  nrow(grid_events) == assignment$matched + assignment$missing_geometry +
+    assignment$no_cell_assignment,
+  assignment$missing_geometry == 1L, assignment$no_cell_assignment == 1L
+)
 
 matched <- assigned[!is.na(assigned$pgid), ]
 all_grid_year <- ucdp_aggregate(matched, unit = "grid-year", id = "pgid")
@@ -265,7 +279,7 @@ strict_grid_year <- ucdp_aggregate(
   ucdp_filter_precision(matched, where_prec = 1:2),
   unit = "grid-year", id = "pgid"
 )
-stopifnot(sum(is.na(assigned$pgid)) == 1L,
+stopifnot(sum(is.na(assigned$pgid)) == 2L,
           sum(all_grid_year$n_events) == 5L,
           sum(strict_grid_year$n_events) == 3L)
 data.frame(
@@ -279,6 +293,8 @@ data.frame(
 #> 2 spatial precision 1-2      3               9
 ```
 
+Cell assignment and precision screening are separate decisions. The
+counts above describe all input events, even with `missing = "drop"`.
 Compare both event counts and fatalities: the records excluded by a
 stricter location rule need not be representative of retained events.
 

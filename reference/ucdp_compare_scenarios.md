@@ -33,7 +33,10 @@ ucdp_compare_scenarios(
 - by:
 
   Optional comparison-key columns. By default, all non-result,
-  non-scenario specification columns are used.
+  non-scenario specification columns are used. Numeric columns are not
+  inferred as keys for sensitivity results. For year-specific results,
+  supply `by = c("year", ".where_precision", ".date_precision")` and
+  specify the outcome with `value`.
 
 - relative:
 

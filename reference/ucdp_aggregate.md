@@ -46,8 +46,8 @@ ucdp_aggregate(
 
 - date:
 
-  Optional date column used to derive year and month. Existing `year`
-  and `month` columns are preferred when both are available.
+  Optional date column used to derive year and month. When supplied, it
+  takes precedence over existing `year` and `month` columns.
 
 - by:
 

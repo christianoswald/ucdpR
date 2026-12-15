@@ -53,7 +53,10 @@ ucdp_to_priogrid(
 ## Value
 
 A tibble (or `sf` object when the input is `sf`) with a PRIO-GRID
-identifier and preserved UCDP provenance.
+identifier and preserved UCDP provenance. The `ucdp_priogrid` attribute
+counts `matched`, `unmatched`, `missing_geometry`, and
+`no_cell_assignment` over all input rows, including rows removed by
+`missing = "drop"`.
 
 ## Examples
 

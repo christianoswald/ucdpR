@@ -41,7 +41,9 @@ ucdp_update_available(
 A one-row tibble with the supplied and current versions and a logical
 `update_available` value. Dotted numeric identifiers are compared
 component by component. An exact match to the selected current release
-is not an update; an indeterminate comparison returns `NA`.
+is not an update; an indeterminate comparison returns `NA`. If multiple
+dataset or variant series match and their versions differ, refine the
+selection before comparing.
 
 ## Examples
 

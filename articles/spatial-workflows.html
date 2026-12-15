@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Spatial and precision-aware workflows</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.4/vignettes/spatial-workflows.Rmd" class="external-link"><code>vignettes/spatial-workflows.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/spatial-workflows.Rmd" class="external-link"><code>vignettes/spatial-workflows.Rmd</code></a></small>
       <div class="d-none name"><code>spatial-workflows.Rmd</code></div>
     </div>
 
@@ -306,12 +306,26 @@ aggregating, so their exclusion is a deliberate decision.</p>
 <span>  crs <span class="op">=</span> <span class="st">"EPSG:4326"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">toy_grid</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/setValues.html" class="external-link">setValues</a></span><span class="op">(</span><span class="va">toy_grid</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">assigned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_to_priogrid.html">ucdp_to_priogrid</a></span><span class="op">(</span><span class="va">events</span>, grid <span class="op">=</span> <span class="va">toy_grid</span><span class="op">)</span></span>
+<span><span class="va">outside</span> <span class="op">&lt;-</span> <span class="va">events</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span></span>
+<span><span class="va">outside</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;-</span> <span class="fl">7L</span></span>
+<span><span class="va">outside</span><span class="op">$</span><span class="va">longitude</span> <span class="op">&lt;-</span> <span class="fl">30</span></span>
+<span><span class="va">grid_events</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">events</span>, <span class="va">outside</span><span class="op">)</span></span>
+<span><span class="va">assigned</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_to_priogrid.html">ucdp_to_priogrid</a></span><span class="op">(</span><span class="va">grid_events</span>, grid <span class="op">=</span> <span class="va">toy_grid</span><span class="op">)</span></span>
 <span><span class="va">assigned</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">assigned</span><span class="op">$</span><span class="va">pgid</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"year"</span>, <span class="st">"where_prec"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 3</span></span></span>
 <span><span class="co">#&gt;      id  year where_prec</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     6  <span style="text-decoration: underline;">2</span>021          6</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     7  <span style="text-decoration: underline;">2</span>020          1</span></span>
+<span><span class="va">assignment</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">assigned</span>, <span class="st">"ucdp_priogrid"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">assignment</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"matched"</span>, <span class="st">"missing_geometry"</span>, <span class="st">"no_cell_assignment"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;            matched   missing_geometry no_cell_assignment </span></span>
+<span><span class="co">#&gt;                  5                  1                  1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">grid_events</span><span class="op">)</span> <span class="op">==</span> <span class="va">assignment</span><span class="op">$</span><span class="va">matched</span> <span class="op">+</span> <span class="va">assignment</span><span class="op">$</span><span class="va">missing_geometry</span> <span class="op">+</span></span>
+<span>    <span class="va">assignment</span><span class="op">$</span><span class="va">no_cell_assignment</span>,</span>
+<span>  <span class="va">assignment</span><span class="op">$</span><span class="va">missing_geometry</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="va">assignment</span><span class="op">$</span><span class="va">no_cell_assignment</span> <span class="op">==</span> <span class="fl">1L</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">matched</span> <span class="op">&lt;-</span> <span class="va">assigned</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">assigned</span><span class="op">$</span><span class="va">pgid</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">all_grid_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_aggregate.html">ucdp_aggregate</a></span><span class="op">(</span><span class="va">matched</span>, unit <span class="op">=</span> <span class="st">"grid-year"</span>, id <span class="op">=</span> <span class="st">"pgid"</span><span class="op">)</span></span>
@@ -319,7 +333,7 @@ aggregating, so their exclusion is a deliberate decision.</p>
 <span>  <span class="fu"><a href="../reference/ucdp_filter_precision.html">ucdp_filter_precision</a></span><span class="op">(</span><span class="va">matched</span>, where_prec <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>  unit <span class="op">=</span> <span class="st">"grid-year"</span>, id <span class="op">=</span> <span class="st">"pgid"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">assigned</span><span class="op">$</span><span class="va">pgid</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">assigned</span><span class="op">$</span><span class="va">pgid</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2L</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">all_grid_year</span><span class="op">$</span><span class="va">n_events</span><span class="op">)</span> <span class="op">==</span> <span class="fl">5L</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">strict_grid_year</span><span class="op">$</span><span class="va">n_events</span><span class="op">)</span> <span class="op">==</span> <span class="fl">3L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -331,9 +345,11 @@ aggregating, so their exclusion is a deliberate decision.</p>
 <span><span class="co">#&gt;                    rule events best_fatalities</span></span>
 <span><span class="co">#&gt; 1           all matched      5              14</span></span>
 <span><span class="co">#&gt; 2 spatial precision 1-2      3               9</span></span></code></pre></div>
-<p>Compare both event counts and fatalities: the records excluded by a
-stricter location rule need not be representative of retained
-events.</p>
+<p>Cell assignment and precision screening are separate decisions. The
+counts above describe all input events, even with
+<code>missing = "drop"</code>. Compare both event counts and fatalities:
+the records excluded by a stricter location rule need not be
+representative of retained events.</p>
 <p>The resulting object is an ordinary <code>sf</code> data frame and
 can be transformed, intersected, or joined using standard spatial
 operations. For the released <code>priogrid</code> package,

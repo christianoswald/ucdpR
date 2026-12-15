@@ -1,5 +1,15 @@
 # Changelog
 
+## ucdpR 0.8.5
+
+- Honor explicit dates in aggregation and panels built from raw
+  observations.
+- Reject ambiguous update checks across series with differing versions.
+- Report missing geometries and unassigned cells before dropping rows.
+- Reject colliding archive destination filenames before any transfer.
+- Document explicit numeric comparison keys for grouped sensitivity
+  results and expand the reproducibility, access, and spatial vignettes.
+
 ## ucdpR 0.8.4
 
 - Compare non-finite numeric values exactly, and reject infinite
