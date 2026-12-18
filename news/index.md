@@ -1,5 +1,18 @@
 # Changelog
 
+## ucdpR 0.8.6
+
+- Country crosswalks distinguish missing input keys from complete keys
+  without a usable counterpart. The unmatched policy applies to the
+  latter.
+- Version comparisons reject conflicting recorded release identifiers
+  and retain source metadata for both inputs.
+- PRIO-GRID extraction rejects non-point sf geometries.
+- Aggregation and panels reject malformed analytical dates and use UTC
+  when deriving calendar dates from timestamps.
+- The interoperability and uncertainty-and-revisions vignettes
+  illustrate these behaviors with offline examples.
+
 ## ucdpR 0.8.5
 
 - Honor explicit dates in aggregation and panels built from raw

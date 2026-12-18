@@ -13,7 +13,7 @@ explicitly."><meta property="og:image" content="https://christianoswald.github.i
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,7 +45,7 @@ explicitly."><meta property="og:image" content="https://christianoswald.github.i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Aggregate UCDP event data to common analytical units</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.5/R/aggregate.R" class="external-link"><code>R/aggregate.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/R/aggregate.R" class="external-link"><code>R/aggregate.R</code></a></small>
       <div class="d-none name"><code>ucdp_aggregate.Rd</code></div>
     </div>
 
@@ -99,7 +99,9 @@ detected for the selected unit.</p></dd>
 
 <dt id="arg-date">date<a class="anchor" aria-label="anchor" href="#arg-date"></a></dt>
 <dd><p>Optional date column used to derive year and month. When
-supplied, it takes precedence over existing <code>year</code> and <code>month</code> columns.</p></dd>
+supplied, it takes precedence over existing <code>year</code> and <code>month</code> columns.
+Timestamps are converted to UTC calendar dates. Supply a precomputed
+<code>Date</code> column if periods should follow a local time zone.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>

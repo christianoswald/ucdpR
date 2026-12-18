@@ -47,13 +47,15 @@ ucdp_country_crosswalk(
 - unmatched:
 
   How to handle rows without a counterpart: retain them with `NA`, warn
-  and retain them, drop them, or raise an error.
+  and retain them, drop them, or raise an error. Rows with missing input
+  keys are retained and counted separately.
 
 ## Value
 
 A tibble with the original rows and a `gwcode` or `ccode` column. The
 `ucdp_source` attribute is preserved and matching diagnostics are stored
-in `ucdp_crosswalk`.
+in `ucdp_crosswalk`: `matched`, `unmatched` (complete input keys without
+a usable counterpart), and `missing_input_keys`.
 
 ## Examples
 

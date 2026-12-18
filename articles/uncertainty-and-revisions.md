@@ -103,6 +103,10 @@ new <- data.frame(
   version = "25.1"
 )
 
+# Simulate the release metadata normally attached by ucdp_get().
+attr(old, "ucdp_source") <- list(ucdp_version = "24.1")
+attr(new, "ucdp_source") <- list(ucdp_version = "25.1")
+
 comparison <- ucdp_compare_versions(
   "ged",
   old_version = "24.1",
@@ -112,6 +116,21 @@ comparison <- ucdp_compare_versions(
   new_data = new
 )
 
+comparison$metadata[c("old_version", "new_version", "old_source", "new_source")]
+#> $old_version
+#> [1] "24.1"
+#> 
+#> $new_version
+#> [1] "25.1"
+#> 
+#> $old_source
+#> $old_source$ucdp_version
+#> [1] "24.1"
+#> 
+#> 
+#> $new_source
+#> $new_source$ucdp_version
+#> [1] "25.1"
 comparison$overview
 #> # A tibble: 1 × 7
 #>   old_rows new_rows matched added removed modified unchanged

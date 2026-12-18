@@ -11,7 +11,7 @@ or compare data frames that have already been imported."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,7 @@ or compare data frames that have already been imported."><meta property="og:imag
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Compare two releases of a UCDP dataset</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.5/R/compare.R" class="external-link"><code>R/compare.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/R/compare.R" class="external-link"><code>R/compare.R</code></a></small>
       <div class="d-none name"><code>ucdp_compare_versions.Rd</code></div>
     </div>
 
@@ -121,7 +121,9 @@ between finite numeric values. Infinities are matched exactly.</p></dd>
 
 <dt id="arg-old-data-new-data">old_data, new_data<a class="anchor" aria-label="anchor" href="#arg-old-data-new-data"></a></dt>
 <dd><p>Optional preloaded data frames. Supply both or
-neither. This is useful when releases have already been downloaded.</p></dd>
+neither. This is useful when releases have already been downloaded.
+When source metadata records a release, it must agree with the
+corresponding requested version.</p></dd>
 
 
 <dt id="arg-quiet">quiet<a class="anchor" aria-label="anchor" href="#arg-quiet"></a></dt>
@@ -136,7 +138,8 @@ neither. This is useful when releases have already been downloaded.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>ucdp_version_comparison</code>. Its components include
 <code>overview</code>, <code>variables</code>, <code>added</code>, <code>removed</code>, <code>modified</code>, <code>cell_changes</code>,
-and <code>metadata</code>.</p>
+and <code>metadata</code>. The metadata includes the input provenance as
+<code>old_source</code> and <code>new_source</code> when available.</p>
     </div>
 
     <div class="section level2">

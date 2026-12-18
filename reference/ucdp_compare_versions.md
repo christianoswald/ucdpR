@@ -73,7 +73,9 @@ ucdp_compare_versions(
 - old_data, new_data:
 
   Optional preloaded data frames. Supply both or neither. This is useful
-  when releases have already been downloaded.
+  when releases have already been downloaded. When source metadata
+  records a release, it must agree with the corresponding requested
+  version.
 
 - quiet:
 
@@ -89,7 +91,8 @@ ucdp_compare_versions(
 
 An object of class `ucdp_version_comparison`. Its components include
 `overview`, `variables`, `added`, `removed`, `modified`, `cell_changes`,
-and `metadata`.
+and `metadata`. The metadata includes the input provenance as
+`old_source` and `new_source` when available.
 
 ## Examples
 

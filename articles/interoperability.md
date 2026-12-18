@@ -62,15 +62,50 @@ attr(mapped, "ucdp_crosswalk")
 #> $unmatched
 #> [1] 1
 #> 
+#> $missing_input_keys
+#> [1] 0
+#> 
 #> $source
 #> [1] "supplied"
 ```
 
-The target codes are invented, not valid historical mappings: code 2
-maps to different values in the two years, and code 20 is unmatched.
-Choose `unmatched = "warn"` or `"error"` during quality control. The
-returned `ucdp_crosswalk` attribute records match counts and the mapping
-source.
+The target codes are invented, not valid historical mappings. A matching
+country-year key does not guarantee a usable target code. Compare a
+successful conversion, a matching key with a missing target, and a
+missing input key:
+
+``` r
+
+example_keys <- data.frame(country_id = c(2L, 20L, NA_integer_), year = 2020L)
+example_map <- data.frame(year = 2020L, gwcode = c(2L, 20L),
+                          ccode = c(900L, NA_integer_))
+kept <- ucdp_country_crosswalk(example_keys, crosswalk = example_map)
+kept
+#> # A tibble: 3 × 3
+#>   country_id  year ccode
+#>        <int> <int> <int>
+#> 1          2  2020   900
+#> 2         20  2020    NA
+#> 3         NA  2020    NA
+attr(kept, "ucdp_crosswalk")[c("matched", "unmatched", "missing_input_keys")]
+#> $matched
+#> [1] 1
+#> 
+#> $unmatched
+#> [1] 1
+#> 
+#> $missing_input_keys
+#> [1] 1
+ucdp_country_crosswalk(example_keys, crosswalk = example_map, unmatched = "drop")
+#> # A tibble: 2 × 3
+#>   country_id  year ccode
+#>        <int> <int> <int>
+#> 1          2  2020   900
+#> 2         NA  2020    NA
+```
+
+`"drop"` removes complete input keys without usable counterparts, but
+retains rows whose input key is missing for separate review.
 
 ## peacesciencer
 

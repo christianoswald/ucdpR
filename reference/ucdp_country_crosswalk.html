@@ -17,7 +17,7 @@ fully offline and is useful when freezing a replication workflow."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,7 +49,7 @@ fully offline and is useful when freezing a replication workflow."><meta propert
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Add year-sensitive CoW or Gleditsch-Ward country codes</h1>
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.5/R/interoperability.R" class="external-link"><code>R/interoperability.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/R/interoperability.R" class="external-link"><code>R/interoperability.R</code></a></small>
       <div class="d-none name"><code>ucdp_country_crosswalk.Rd</code></div>
     </div>
 
@@ -98,14 +98,16 @@ are detected when <code>code</code> is omitted.</p></dd>
 
 <dt id="arg-unmatched">unmatched<a class="anchor" aria-label="anchor" href="#arg-unmatched"></a></dt>
 <dd><p>How to handle rows without a counterpart: retain them with
-<code>NA</code>, warn and retain them, drop them, or raise an error.</p></dd>
+<code>NA</code>, warn and retain them, drop them, or raise an error. Rows with
+missing input keys are retained and counted separately.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with the original rows and a <code>gwcode</code> or <code>ccode</code> column.
 The <code>ucdp_source</code> attribute is preserved and matching diagnostics are
-stored in <code>ucdp_crosswalk</code>.</p>
+stored in <code>ucdp_crosswalk</code>: <code>matched</code>, <code>unmatched</code> (complete input keys
+without a usable counterpart), and <code>missing_input_keys</code>.</p>
     </div>
 
     <div class="section level2">

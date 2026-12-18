@@ -47,7 +47,9 @@ ucdp_aggregate(
 - date:
 
   Optional date column used to derive year and month. When supplied, it
-  takes precedence over existing `year` and `month` columns.
+  takes precedence over existing `year` and `month` columns. Timestamps
+  are converted to UTC calendar dates. Supply a precomputed `Date`
+  column if periods should follow a local time zone.
 
 - by:
 

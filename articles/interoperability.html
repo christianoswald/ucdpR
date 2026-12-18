@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucdpR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,7 @@
       <img src="../logo.svg" class="logo" alt=""><h1>Interoperability with priogrid and peacesciencer</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/v0.8.5/vignettes/interoperability.Rmd" class="external-link"><code>vignettes/interoperability.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/christianoswald/ucdpR/blob/main/vignettes/interoperability.Rmd" class="external-link"><code>vignettes/interoperability.Rmd</code></a></small>
       <div class="d-none name"><code>interoperability.Rmd</code></div>
     </div>
 
@@ -136,13 +136,45 @@ frozen crosswalk can be supplied for an offline replication.</p>
 <span><span class="co">#&gt; $unmatched</span></span>
 <span><span class="co">#&gt; [1] 1</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $missing_input_keys</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $source</span></span>
 <span><span class="co">#&gt; [1] "supplied"</span></span></code></pre></div>
-<p>The target codes are invented, not valid historical mappings: code 2
-maps to different values in the two years, and code 20 is unmatched.
-Choose <code>unmatched = "warn"</code> or <code>"error"</code> during
-quality control. The returned <code>ucdp_crosswalk</code> attribute
-records match counts and the mapping source.</p>
+<p>The target codes are invented, not valid historical mappings. A
+matching country-year key does not guarantee a usable target code.
+Compare a successful conversion, a matching key with a missing target,
+and a missing input key:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example_keys</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>country_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2L</span>, <span class="fl">20L</span>, <span class="cn">NA_integer_</span><span class="op">)</span>, year <span class="op">=</span> <span class="fl">2020L</span><span class="op">)</span></span>
+<span><span class="va">example_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2020L</span>, gwcode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2L</span>, <span class="fl">20L</span><span class="op">)</span>,</span>
+<span>                          ccode <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">900L</span>, <span class="cn">NA_integer_</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">kept</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_country_crosswalk.html">ucdp_country_crosswalk</a></span><span class="op">(</span><span class="va">example_keys</span>, crosswalk <span class="op">=</span> <span class="va">example_map</span><span class="op">)</span></span>
+<span><span class="va">kept</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 3</span></span></span>
+<span><span class="co">#&gt;   country_id  year ccode</span></span>
+<span><span class="co">#&gt;        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>          2  <span style="text-decoration: underline;">2</span>020   900</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>         20  <span style="text-decoration: underline;">2</span>020    <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>         <span style="color: #BB0000;">NA</span>  <span style="text-decoration: underline;">2</span>020    <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">kept</span>, <span class="st">"ucdp_crosswalk"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"matched"</span>, <span class="st">"unmatched"</span>, <span class="st">"missing_input_keys"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; $matched</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $unmatched</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $missing_input_keys</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="fu"><a href="../reference/ucdp_country_crosswalk.html">ucdp_country_crosswalk</a></span><span class="op">(</span><span class="va">example_keys</span>, crosswalk <span class="op">=</span> <span class="va">example_map</span>, unmatched <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 3</span></span></span>
+<span><span class="co">#&gt;   country_id  year ccode</span></span>
+<span><span class="co">#&gt;        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>          2  <span style="text-decoration: underline;">2</span>020   900</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>         <span style="color: #BB0000;">NA</span>  <span style="text-decoration: underline;">2</span>020    <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<p><code>"drop"</code> removes complete input keys without usable
+counterparts, but retains rows whose input key is missing for separate
+review.</p>
 </div>
 <div class="section level2">
 <h2 id="peacesciencer">peacesciencer<a class="anchor" aria-label="anchor" href="#peacesciencer"></a>
@@ -151,7 +183,7 @@ records match counts and the mapping source.</p>
 and calls <code><a href="https://rdrr.io/pkg/peacesciencer/man/declare_attributes.html" class="external-link">peacesciencer::declare_attributes()</a></code>. Input must
 already be unique at the requested unit. For event data, aggregate
 first. The toy table above is already at the state-year level:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Use CoW codes and years covered by the capabilities dataset.</span></span>
 <span><span class="va">state_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>country_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">20</span>, <span class="fl">2</span><span class="op">)</span>, year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2010</span>, <span class="fl">2010</span>, <span class="fl">2011</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -179,7 +211,7 @@ become <code>gwcode1</code>/<code>gwcode2</code> or
 </h2>
 <p>Install the released <code>priogrid</code> package according to its
 website. It is not a hard dependency of <code>ucdpR</code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_get.html">ucdp_get</a></span><span class="op">(</span><span class="st">"ged"</span>, version <span class="op">=</span> <span class="st">"25.1"</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
 <span><span class="va">ged</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_filter_precision.html">ucdp_filter_precision</a></span><span class="op">(</span><span class="va">ged</span>, where_prec <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">ged_pg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ucdp_to_priogrid.html">ucdp_to_priogrid</a></span><span class="op">(</span><span class="va">ged</span><span class="op">)</span></span>
