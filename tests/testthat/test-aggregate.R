@@ -366,3 +366,12 @@ test_that("explicit dates override stored periods in aggregation and raw panels"
   expect_equal(panel$month, c(1L, 2L))
   expect_error(ucdp_aggregate(x, "conflict-year", date = "unknown"), "unknown")
 })
+test_that("analytical dates reject malformed strings and use UTC for timestamps", {
+  x <- data.frame(conflict_id = 1L, analytical_date = "2021-01-02junk")
+  expect_error(ucdp_aggregate(x, "conflict-month", date = "analytical_date"),
+               "analytical_date.*invalid dates")
+  x$analytical_date <- as.POSIXct("2021-01-01 00:30:00", tz = "Europe/Berlin")
+  out <- ucdp_aggregate(x, "conflict-month", date = "analytical_date")
+  expect_equal(out$year, 2020L)
+  expect_equal(out$month, 12L)
+})

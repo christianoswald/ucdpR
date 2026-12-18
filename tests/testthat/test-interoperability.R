@@ -112,3 +112,29 @@ test_that("adapted events work with one uncertainUCDP draw per violence type", {
   expect_length(draws, 3)
   expect_true(all(is.finite(draws)))
 })
+test_that("crosswalk policies distinguish absent counterparts from missing keys", {
+  x <- data.frame(country_id = c(2L, 20L, NA_integer_, 21L), year = 2020L)
+  map <- data.frame(year = 2020L, gwcode = c(2L, 20L, NA_integer_),
+                    ccode = c(900L, NA_integer_, 999L))
+  kept <- ucdp_country_crosswalk(x, crosswalk = map)
+  expect_equal(kept$ccode, c(900L, NA_integer_, NA_integer_, NA_integer_))
+  info <- attr(kept, "ucdp_crosswalk")
+  expect_equal(info$matched, 1)
+  expect_equal(info$unmatched, 2)
+  expect_equal(info$missing_input_keys, 1)
+  dropped <- ucdp_country_crosswalk(x, crosswalk = map, unmatched = "drop")
+  expect_equal(dropped$country_id, c(2L, NA_integer_))
+  expect_identical(attr(dropped, "ucdp_crosswalk"), info)
+  expect_warning(ucdp_country_crosswalk(x, crosswalk = map, unmatched = "warn"), "2 row")
+  expect_error(ucdp_country_crosswalk(x, crosswalk = map, unmatched = "error"), "2 row")
+})
+
+test_that("PRIO-GRID assignment rejects non-point sf features", {
+  skip_if_not_installed("sf")
+  skip_if_not_installed("terra")
+  coords <- matrix(c(0, 0, 1, 1), ncol = 2, byrow = TRUE)
+  for (geometry in list(sf::st_linestring(coords), sf::st_multipoint(coords))) {
+    x <- sf::st_sf(id = 1L, geometry = sf::st_sfc(geometry, crs = 4326))
+    expect_error(ucdp_to_priogrid(x), "only POINT")
+  }
+})

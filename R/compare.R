@@ -21,12 +21,15 @@
 #'   `"cells"`, or only summaries with `"summary"`.
 #' @param old_data,new_data Optional preloaded data frames. Supply both or
 #'   neither. This is useful when releases have already been downloaded.
+#'   When source metadata records a release, it must agree with the
+#'   corresponding requested version.
 #' @param quiet Suppress download messages?
 #' @param ... Additional arguments passed to [ucdp_get()] for both releases.
 #'
 #' @return An object of class `ucdp_version_comparison`. Its components include
 #'   `overview`, `variables`, `added`, `removed`, `modified`, `cell_changes`,
-#'   and `metadata`.
+#'   and `metadata`. The metadata includes the input provenance as
+#'   `old_source` and `new_source` when available.
 #' @export
 #' @examples
 #' old <- data.frame(id = 1:3, deaths = c(1, 2, 3), version = "1.0")
@@ -65,6 +68,8 @@ ucdp_compare_versions <- function(dataset, old_version, new_version,
     )
   }
 
+  old_source <- comparison_source(old_data, old_version, "old_data", "old_version")
+  new_source <- comparison_source(new_data, new_version, "new_data", "new_version")
   old_data <- as.data.frame(old_data, stringsAsFactors = FALSE)
   new_data <- as.data.frame(new_data, stringsAsFactors = FALSE)
   key <- resolve_comparison_key(old_data, new_data, key)
@@ -91,6 +96,8 @@ ucdp_compare_versions <- function(dataset, old_version, new_version,
     dataset = dataset,
     old_version = as.character(old_version),
     new_version = as.character(new_version),
+    old_source = old_source,
+    new_source = new_source,
     variant = variant,
     key = key,
     compared_columns = columns,
@@ -101,6 +108,23 @@ ucdp_compare_versions <- function(dataset, old_version, new_version,
   )
   class(result) <- "ucdp_version_comparison"
   result
+}
+
+comparison_source <- function(data, version, data_argument, version_argument) {
+  source <- attr(data, "ucdp_source", exact = TRUE)
+  if (!is.list(source)) return(NULL)
+  known <- source[["ucdp_version"]]
+  if (is.null(known) && is.list(source[["ucdp_record"]])) {
+    known <- source[["ucdp_record"]][["version"]]
+  }
+  if (length(known) == 1L && !is.na(known) && nzchar(normalize_version_id(known)) &&
+      normalize_version_id(known) != normalize_version_id(version)) {
+    cli::cli_abort(c(
+      "Release provenance for {.arg {data_argument}} does not match {.arg {version_argument}}.",
+      "i" = "The input records {.val {known}}; the requested version is {.val {version}}."
+    ))
+  }
+  source
 }
 
 validate_comparison_inputs <- function(dataset, old_version, new_version,

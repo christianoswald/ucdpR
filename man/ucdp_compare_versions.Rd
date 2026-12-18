@@ -47,7 +47,9 @@ between finite numeric values. Infinities are matched exactly.}
 \code{"cells"}, or only summaries with \code{"summary"}.}
 
 \item{old_data, new_data}{Optional preloaded data frames. Supply both or
-neither. This is useful when releases have already been downloaded.}
+neither. This is useful when releases have already been downloaded.
+When source metadata records a release, it must agree with the
+corresponding requested version.}
 
 \item{quiet}{Suppress download messages?}
 
@@ -56,7 +58,8 @@ neither. This is useful when releases have already been downloaded.}
 \value{
 An object of class \code{ucdp_version_comparison}. Its components include
 \code{overview}, \code{variables}, \code{added}, \code{removed}, \code{modified}, \code{cell_changes},
-and \code{metadata}.
+and \code{metadata}. The metadata includes the input provenance as
+\code{old_source} and \code{new_source} when available.
 }
 \description{
 \code{ucdp_compare_versions()} identifies observations and values that were added,

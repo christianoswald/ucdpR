@@ -88,3 +88,19 @@ test_that("release comparison never applies tolerance to infinities", {
   expect_equal(compare()$modified$id, c(1, 2, 3, 6))
   expect_error(compare(Inf), "finite non-negative")
 })
+test_that("version comparisons check and retain known provenance", {
+  old <- data.frame(id = 1L, best = 2L)
+  new <- data.frame(id = 1L, best = 3L)
+  attr(old, "ucdp_source") <- list(ucdp_version = "v24.1", md5 = "old")
+  attr(new, "ucdp_source") <- list(ucdp_record = data.frame(version = "25.1"))
+  out <- ucdp_compare_versions("ged", "24.1", "25.1", old_data = old, new_data = new)
+  expect_identical(out$metadata$old_source, attr(old, "ucdp_source"))
+  expect_identical(out$metadata$new_source, attr(new, "ucdp_source"))
+  expect_error(ucdp_compare_versions("ged", "24.1", "25.1", old_data = new, new_data = old),
+               "old_data.*old_version")
+  expect_error(ucdp_compare_versions("ged", "24.1", "26.1", old_data = old, new_data = new),
+               "new_data.*new_version")
+  attr(new, "ucdp_source") <- NULL
+  expect_null(ucdp_compare_versions("ged", "24.1", "25.1",
+                                   old_data = old, new_data = new)$metadata$new_source)
+})

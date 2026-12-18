@@ -80,6 +80,8 @@ ucdp_fatalities <- function(data, by = NULL, low = NULL, best = NULL,
 #'   detected for the selected unit.
 #' @param date Optional date column used to derive year and month. When
 #'   supplied, it takes precedence over existing `year` and `month` columns.
+#'   Timestamps are converted to UTC calendar dates. Supply a precomputed
+#'   `Date` column if periods should follow a local time zone.
 #' @param by Additional grouping columns retained in the output.
 #' @param include_fatalities Include aggregated fatality estimates when a
 #'   recognized triplet is present?
@@ -633,11 +635,14 @@ parse_aggregation_date <- function(x, name) {
   value <- if (inherits(x, "Date")) {
     x
   } else if (inherits(x, c("POSIXct", "POSIXlt"))) {
-    as.Date(x)
+    as.Date(as.POSIXct(x), tz = "UTC")
   } else {
-    suppressWarnings(as.Date(as.character(x)))
+    raw <- as.character(x)
+    parts <- grepl("^[0-9]{4}(-[0-9]{1,2}-[0-9]{1,2}|/[0-9]{1,2}/[0-9]{1,2})$", raw)
+    raw[!parts] <- NA_character_
+    suppressWarnings(as.Date(gsub("/", "-", raw, fixed = TRUE), format = "%Y-%m-%d"))
   }
-  invalid <- !is.na(x) & is.na(value)
+  invalid <- !is.na(x) & !is.finite(as.numeric(value))
   if (any(invalid)) cli::cli_abort("Date column {.field {name}} contains invalid dates.")
   value
 }

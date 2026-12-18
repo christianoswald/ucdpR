@@ -34,7 +34,9 @@ accepted in place of hyphens.}
 detected for the selected unit.}
 
 \item{date}{Optional date column used to derive year and month. When
-supplied, it takes precedence over existing \code{year} and \code{month} columns.}
+supplied, it takes precedence over existing \code{year} and \code{month} columns.
+Timestamps are converted to UTC calendar dates. Supply a precomputed
+\code{Date} column if periods should follow a local time zone.}
 
 \item{by}{Additional grouping columns retained in the output.}
 
